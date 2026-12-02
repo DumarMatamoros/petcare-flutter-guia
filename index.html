@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F7FB">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Elige el tema antes de pintar, para que no parpadee: lo guardado o, si no hay, el del sistema.
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem("petcare-flutter-tema"); } catch (e) {}
+    if (t !== "claro" && t !== "oscuro") t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
+    document.documentElement.setAttribute("data-theme", t === "oscuro" ? "dark" : "light");
+  })();
+</script>
+<meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Repaso PetCare Flutter">
+<title>Repaso PetCare Flutter</title>
+<style>
+:root {
+  color-scheme: light;
+  --fondo: #F4F7FB; --superficie: #FFFFFF; --linea: #D5DEEA; --tinta: #1A2433; --titulo: #163A6B; --tenue: #4F5D70; --gris: #5F6B7C;
+  --azul: #2F6FC0; --azul-claro: #1F5FAF; --azul-suave: #E3EEFB; --azul-borde: #4A78B5; --flecha: #2F6FC0;
+  --lila: #6B4FC2; --lila-claro: #6B4FC2; --lila-suave: #ECE6FB; --lila-borde: #7F68C4;
+  --naranja: #B4561B; --naranja-suave: #FBEADF; --naranja-borde: #D2691E;
+  --tecnico: #2A3445; --dibujo-fondo: #FBF1D3; --dibujo-texto: #5C4708; --decision-fondo: #FBEBB5; --decision-texto: #4A3A0E;
+  --telefono-fondo: #E8ECF2; --rocky-fondo: #E8F0FA; --desc-fondo: rgba(255,255,255,.75); --atenuada: #E3E8EF;
+  --retro-bien: #1F4F8F; --retro-mal: #8A3B0E; --marca-ok: #2F6FC0; --marca-mal: #C0561B; --alerta: #C0392B;
+  --flutter-fondo: #E6F1FA; --kotlin-fondo: #F1ECFF;
+  --barra-movil: rgba(255, 255, 255, .94); --sombra-barra: rgba(20, 40, 70, .12); --cabecera: #E3EEFB;
+  --redondo: "Nunito", ui-rounded, "SF Pro Rounded", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Segoe UI", sans-serif;
+  --mono: ui-monospace, Menlo, "Roboto Mono", "Droid Sans Mono", Consolas, monospace;
+  --seg-izq: env(safe-area-inset-left, 0px); --seg-der: env(safe-area-inset-right, 0px);
+  --seg-arr: env(safe-area-inset-top, 0px); --seg-aba: env(safe-area-inset-bottom, 0px);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fondo: #0E1520; --superficie: #172131; --linea: #2B3A52; --tinta: #E4ECF6; --titulo: #C4DBFA; --tenue: #A8B5C7; --gris: #98A5B8;
+  --azul: #2F6FC0; --azul-claro: #7DB4F2; --azul-suave: #1B2E4A; --azul-borde: #4A78B5; --flecha: #6AAAF0;
+  --lila: #6B4FC2; --lila-claro: #B6A3F5; --lila-suave: #2A2147; --lila-borde: #7F68C4;
+  --naranja: #B4561B; --naranja-suave: #3A2315; --naranja-borde: #D2691E;
+  --tecnico: #D5DEEA; --dibujo-fondo: #3A3012; --dibujo-texto: #F5DC97; --decision-fondo: #4A3A0E; --decision-texto: #FBE9A8;
+  --telefono-fondo: #252E3B; --rocky-fondo: #16273D; --desc-fondo: rgba(0,0,0,.3); --atenuada: #202C3E;
+  --retro-bien: #B5D3F7; --retro-mal: #F6BF9B; --marca-ok: #7DB4F2; --marca-mal: #F2A070; --alerta: #E26D6D;
+  --flutter-fondo: #10253A; --kotlin-fondo: #221A3D;
+  --barra-movil: rgba(14, 21, 32, .94); --sombra-barra: rgba(0, 0, 0, .45); --cabecera: #1B2E4A;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--fondo); color: var(--tinta); font-family: var(--redondo); line-height: 1.5; -webkit-tap-highlight-color: transparent; overflow-wrap: break-word; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-appearance: none; appearance: none; }
+button:active { transform: scale(.98); }
+svg { max-width: 100%; }
+.envoltura { max-width: 920px; margin: 0 auto; padding: calc(20px + var(--seg-arr)) calc(16px + var(--seg-der)) calc(64px + var(--seg-aba)) calc(16px + var(--seg-izq)); display: flex; flex-direction: column; gap: 20px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  button:active { transform: none; }
+}
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; border-radius: 28px; background: var(--cabecera); }
+.marca { display: flex; align-items: center; gap: 14px; flex: 1 1 260px; min-width: 0; }
+.acciones-cabecera { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tema { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 999px; border: 3px solid var(--azul-borde); background: var(--superficie); color: var(--titulo); cursor: pointer; }
+h1 { margin: 0; font-size: clamp(28px, 6vw, 36px); line-height: 1.1; font-weight: 800; color: var(--titulo); }
+.lema { font-size: 16px; color: var(--tenue); }
+.pestanas { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--superficie); border-radius: 999px; }
+.pestanas button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: transparent; color: var(--tinta); font: 800 15px var(--redondo); cursor: pointer; }
+.pestanas button[aria-selected="true"] { background: var(--azul); color: #fff; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 3px solid var(--borde, var(--azul-borde)); background: var(--suave, var(--superficie)); color: var(--tinta); font: 800 15px var(--redondo); cursor: pointer; }
+.chip[aria-pressed="true"] { border-color: var(--titulo); }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--azul-claro); outline-offset: 3px; }
+[tabindex="-1"]:focus { outline: none; }
+.etiqueta { display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 800; background: var(--suave); border: 2px solid var(--borde); }
+[hidden] { display: none !important; }
+
+/* Tarjetas */
+.tarjeta { width: 100%; min-height: 380px; padding: 26px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; text-align: left; border-radius: 28px; background: var(--superficie); border: 4px solid var(--borde); color: var(--tinta); font-family: var(--redondo); cursor: pointer; }
+.fila-meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; width: 100%; font-size: 14px; font-weight: 700; color: var(--tenue); }
+.pregunta { font-size: clamp(22px, 4.6vw, 28px); line-height: 1.3; font-weight: 800; color: var(--titulo); }
+.simple { width: 100%; padding: 18px 20px; border-radius: 20px; background: var(--suave); }
+.rotulo { display: block; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--tenue); }
+.simple p { margin: 6px 0 0; font-size: clamp(18px, 3.8vw, 21px); line-height: 1.5; font-weight: 700; color: var(--titulo); }
+.tecnico p { margin: 6px 0 0; font-size: 16px; line-height: 1.6; color: var(--tecnico); }
+/* El código trae palabras muy largas (MascotaRepositoryImpl…): se cortan donde haga falta para caber. */
+.tecnico, .simple { display: block; max-width: 100%; min-width: 0; }
+.tecnico p { overflow-wrap: anywhere; }
+.opcion .texto, .nota, .caja span { overflow-wrap: anywhere; }
+.lado { width: 100%; padding: 14px 16px; border-radius: 18px; border-left: 6px solid var(--lado-borde); background: var(--lado-fondo); }
+.lado.flutter { --lado-borde: #02569B; --lado-fondo: var(--flutter-fondo); }
+.lado.kotlin { --lado-borde: #7F52FF; --lado-fondo: var(--kotlin-fondo); }
+.lado .rotulo { display: flex; align-items: center; gap: 8px; }
+.lado p { margin: 6px 0 0; font-size: 16px; line-height: 1.6; color: var(--tecnico); overflow-wrap: anywhere; }
+.insignia { display: inline-grid; place-items: center; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #fff; }
+.insignia.flutter { background: #02569B; }
+.insignia.kotlin { background: #7F52FF; }
+.archivo { margin-top: 8px; display: block; font-family: var(--mono); font-size: 13px; color: var(--gris); overflow-wrap: anywhere; }
+.pista { margin-top: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: var(--azul-claro); }
+.controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.pasos { display: flex; align-items: center; gap: 12px; }
+.redondo { width: 52px; height: 52px; display: grid; place-items: center; border: 3px solid var(--azul-borde); border-radius: 999px; background: var(--superficie); color: var(--azul-claro); cursor: pointer; }
+.contador { min-width: 72px; text-align: center; font-size: 17px; font-weight: 800; color: var(--titulo); }
+.boton-dibujo { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--dibujo-fondo); border: 3px solid #A68A2C; color: var(--dibujo-texto); font: 800 15px var(--redondo); cursor: pointer; }
+
+/* Diagramas */
+.diagrama { background: var(--superficie); border-radius: 28px; padding: 26px 20px; display: flex; flex-direction: column; gap: 6px; border: 3px solid var(--linea); scroll-margin-top: 16px; }
+.diagrama h2 { margin: 0; font-size: clamp(24px, 5vw, 32px); line-height: 1.2; font-weight: 800; color: var(--titulo); }
+.diagrama .sub { margin: 2px 0 18px; color: var(--tenue); font-size: 17px; }
+.paso { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 8px 24px; align-items: center; }
+.caja { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 22px; background: var(--suave); border: 3px solid var(--borde); font-size: 16px; line-height: 1.35; min-width: 0; }
+.caja svg { flex: none; }
+.caja b { display: block; font-size: 19px; overflow-wrap: anywhere; }
+.nota { font-size: 17px; line-height: 1.5; }
+.codigo { display: block; font-family: var(--mono); font-size: 13px; color: var(--gris); overflow-wrap: anywhere; }
+.flecha { width: 360px; max-width: 100%; height: 40px; display: grid; place-items: center; color: var(--flecha); }
+.decision { width: 360px; max-width: 100%; padding: 22px 16px; text-align: center; background: var(--decision-fondo); color: var(--decision-texto); border-radius: 999px; font-size: 20px; font-weight: 800; }
+.ramas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; max-width: 640px; margin-top: 4px; }
+.rama { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rama .sino { font-size: 15px; font-weight: 800; color: var(--tenue); }
+.rama .caja { width: 100%; flex-direction: column; text-align: center; gap: 2px; }
+.relacionadas { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 15px; color: var(--tenue); }
+.relacionadas button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--azul-borde); background: var(--superficie); color: var(--tinta); font: 800 14px var(--redondo); cursor: pointer; }
+
+/* ¿Quién guarda los datos? */
+.banner { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 20px; border-radius: 28px; background: var(--azul-suave); text-align: center; }
+.banner strong { display: block; font-size: clamp(26px, 6vw, 44px); line-height: 1.1; color: var(--titulo); }
+.banner span { font-size: clamp(17px, 3.4vw, 22px); }
+.entity-fila { display: flex; justify-content: flex-end; }
+.entity { width: min(100%, 300px); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.entity .caja { width: 100%; }
+.entity small { font-size: 13px; color: var(--tenue); text-align: center; }
+.capas { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr) 40px minmax(0, 1fr); align-items: stretch; }
+.capa { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 12px; border-radius: 24px; background: var(--suave); border: 3px solid var(--borde); text-align: center; }
+.capa b { font-size: clamp(19px, 2.6vw, 24px); line-height: 1.15; }
+.capa .desc { display: block; width: 100%; padding: 8px 10px; border-radius: 14px; background: var(--desc-fondo); font-size: 15px; line-height: 1.35; }
+.capas .entre { display: grid; place-items: center; color: var(--flecha); }
+.aviso-fila { display: flex; justify-content: flex-end; }
+.aviso { width: min(100%, 300px); display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--alerta); }
+.aviso div { width: 100%; padding: 14px; border-radius: 20px; background: var(--decision-fondo); border: 3px solid #A68A2C; color: var(--decision-texto); font-weight: 800; text-align: center; }
+.solo-pasan { font-size: 18px; color: var(--tenue); margin: 0; }
+.telefono { padding: 14px 18px; border-radius: 20px; background: var(--telefono-fondo); border: 3px solid #6C7A8F; font-size: 16px; }
+.tabla-eq { display: grid; gap: 8px; margin-top: 6px; }
+.fila-eq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1.3fr); gap: 8px; align-items: stretch; }
+.fila-eq > * { padding: 10px 12px; border-radius: 14px; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.fila-eq .tema-eq { font-weight: 800; color: var(--titulo); background: var(--telefono-fondo); }
+.fila-eq .f { background: var(--flutter-fondo); border-left: 5px solid #02569B; font-family: var(--mono); font-size: 13.5px; }
+.fila-eq .k { background: var(--kotlin-fondo); border-left: 5px solid #7F52FF; font-family: var(--mono); font-size: 13.5px; }
+.fila-eq.cabeza > * { background: none; border: 0; font-family: var(--redondo); font-size: 14px; font-weight: 800; color: var(--tenue); padding-bottom: 0; }
+.fila-eq .mov { display: none; }
+@media (max-width: 640px) {
+  .fila-eq { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 10px; border-radius: 18px; background: var(--superficie); border: 2px solid var(--linea); }
+  .fila-eq.cabeza { display: none; }
+  .fila-eq .mov { display: inline-flex; margin-right: 6px; vertical-align: middle; }
+}
+.rocky { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 20px; padding: 18px; border-radius: 28px; background: var(--rocky-fondo); }
+.rocky h3 { margin: 0 0 10px; font-size: 24px; color: var(--titulo); }
+.cadena { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.cadena .mini { padding: 8px 12px; border-radius: 14px; background: var(--suave); border: 2px solid var(--borde); font-size: 15px; line-height: 1.3; text-align: center; }
+.cadena .mini b { display: block; }
+.cadena .entre { color: var(--flecha); font-weight: 800; font-size: 20px; }
+@media (max-width: 720px) {
+  .paso { grid-template-columns: minmax(0, 1fr); }
+  .nota { font-size: 16px; padding: 0 6px; }
+  .flecha, .decision { width: 100%; }
+  .capas { grid-template-columns: minmax(0, 1fr); }
+  .capas .entre { height: 40px; transform: rotate(90deg); }
+  .entity-fila, .aviso-fila { justify-content: center; }
+}
+
+/* Cuestionario */
+.panel { display: flex; flex-direction: column; gap: 20px; padding: 26px; border-radius: 28px; background: var(--superficie); border: 4px solid var(--borde); }
+.progreso { height: 12px; border-radius: 999px; background: var(--linea); overflow: hidden; }
+.progreso div { height: 100%; background: var(--lila-claro); border-radius: 999px; transition: width .25s; }
+.panel h2 { margin: 0; font-size: clamp(21px, 4.6vw, 27px); line-height: 1.3; font-weight: 800; color: var(--titulo); }
+.opciones { display: flex; flex-direction: column; gap: 10px; }
+.opcion { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: 18px; border: 3px solid var(--linea); background: var(--superficie); color: var(--tinta); text-align: left; font: 600 17px/1.45 var(--redondo); cursor: pointer; }
+.opcion .letra { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 999px; background: var(--suave); font-weight: 800; }
+.opcion .texto { flex: 1; min-width: 0; }
+.opcion:disabled { cursor: default; }
+.opcion.atenuada { color: var(--gris); border-color: var(--atenuada); }
+.opcion.correcta { border-color: var(--azul); background: var(--azul-suave); }
+.opcion.correcta .letra { background: var(--azul); color: #fff; }
+.opcion.incorrecta { border-color: var(--naranja-borde); background: var(--naranja-suave); }
+.opcion.incorrecta .letra { background: var(--naranja); color: #fff; }
+.retro { padding: 18px 20px; border-radius: 20px; display: flex; flex-direction: column; gap: 6px; }
+.retro.bien { background: var(--azul-suave); color: var(--retro-bien); }
+.retro.mal { background: var(--naranja-suave); color: var(--retro-mal); }
+.retro strong { font-size: 22px; line-height: 1.2; }
+.retro p { margin: 0; color: var(--tinta); font-size: 17px; line-height: 1.6; }
+.acciones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.boton { min-height: 52px; padding: 0 24px; border-radius: 999px; border: 3px solid var(--lila-borde); background: var(--superficie); color: var(--tinta); font: 800 16px var(--redondo); cursor: pointer; }
+.boton.primario { background: var(--lila); border-color: var(--lila); color: #fff; }
+.boton.azul { background: var(--azul-suave); border-color: var(--azul-borde); color: var(--titulo); }
+.resultado { display: flex; flex-wrap: wrap; align-items: center; gap: 20px; }
+.marcador { font-size: 60px; line-height: 1; font-weight: 800; color: var(--lila-claro); }
+.resumen { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.resumen div { display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: 16px; font-size: 16px; background: var(--suave); border: 2px solid var(--borde); }
+.resumen span:last-child { font-weight: 800; }
+
+/* Teléfonos: pestañas abajo, al alcance del pulgar */
+@media (max-width: 640px) {
+  .envoltura { gap: 16px; padding-top: calc(12px + var(--seg-arr)); padding-bottom: calc(96px + var(--seg-aba)); }
+  .cabecera { padding: 12px 14px; border-radius: 22px; gap: 8px; flex-wrap: nowrap; }
+  .marca { gap: 10px; flex: 1 1 0; }
+  .tema { width: 44px; height: 44px; }
+  #rocky-cabecera svg { width: 48px; height: 48px; }
+  h1 { font-size: 24px; }
+  .lema { font-size: 14px; line-height: 1.35; }
+  .pestanas {
+    position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; flex-wrap: nowrap; gap: 6px; border-radius: 0;
+    padding: 8px calc(10px + var(--seg-der)) calc(8px + var(--seg-aba)) calc(10px + var(--seg-izq));
+    background: var(--barra-movil); border-top: 1px solid var(--linea); box-shadow: 0 -4px 16px var(--sombra-barra);
+    -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px);
+  }
+  .pestanas button { flex: 1 1 0; min-width: 0; min-height: 50px; padding: 0 6px; font-size: 14px; }
+  .chips {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity; scrollbar-width: none;
+    scroll-padding-inline: calc(16px + var(--seg-izq)) calc(16px + var(--seg-der));
+    margin: 0 calc(-16px - var(--seg-der)) 0 calc(-16px - var(--seg-izq));
+    padding: 6px calc(16px + var(--seg-der)) 8px calc(16px + var(--seg-izq));
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; scroll-snap-align: start; white-space: nowrap; font-size: 14px; }
+  .tarjeta { min-height: 300px; padding: 18px; gap: 14px; border-radius: 24px; }
+  .simple { padding: 14px 16px; }
+  .tecnico p { font-size: 15px; }
+  .controles { flex-direction: column; align-items: stretch; }
+  .pasos { justify-content: space-between; }
+  .redondo { width: 56px; height: 56px; }
+  .boton-dibujo { justify-content: center; min-height: 52px; }
+  .diagrama { padding: 18px 14px; border-radius: 22px; }
+  .caja { padding: 10px 12px; gap: 10px; }
+  .caja svg { width: 44px; height: 44px; }
+  .caja b { font-size: 17px; }
+  .banner { padding: 14px; gap: 10px; }
+  .banner svg { width: 40px; height: 40px; }
+  .capa svg { width: 64px; height: 64px; }
+  .rocky { justify-content: center; text-align: center; }
+  .rocky svg { width: 96px; height: 96px; }
+  .cadena { flex-direction: column; align-items: stretch; width: 100%; }
+  .cadena .entre { align-self: center; transform: rotate(90deg); line-height: 1; }
+  .ramas { grid-template-columns: minmax(0, 1fr); }
+  .panel { padding: 18px; gap: 16px; border-radius: 24px; }
+  .opcion { font-size: 16px; padding: 12px; gap: 12px; }
+  .retro strong { font-size: 20px; }
+  .retro p { font-size: 16px; }
+  .acciones .boton { flex: 1 1 0; padding: 0 12px; }
+  .resultado { justify-content: center; text-align: center; }
+  .resultado svg { width: 96px; height: 96px; }
+  .marcador { font-size: 48px; }
+}
+@media (max-width: 360px) {
+  .lema { display: none; }
+  .pestanas button { font-size: 13px; }
+}
+/* Teléfono en horizontal: poca altura. Cabecera compacta y temas en una sola fila deslizable. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .envoltura { gap: 12px; padding-top: calc(10px + var(--seg-arr)); }
+  .cabecera { flex-wrap: nowrap; padding: 8px 14px; border-radius: 20px; gap: 10px; }
+  .marca { gap: 10px; flex: 1 1 0; }
+  #rocky-cabecera svg { width: 40px; height: 40px; }
+  h1 { font-size: 22px; }
+  .lema { display: none; }
+  .tema { width: 44px; height: 44px; }
+  .pestanas button { min-height: 44px; padding: 0 14px; }
+  .chips {
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; padding-bottom: 4px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { flex: none; white-space: nowrap; min-height: 44px; font-size: 14px; }
+  .tarjeta { min-height: 220px; }
+}
+
+/* ===================== Movimiento y efectos ===================== */
+:root { --resorte: cubic-bezier(.34, 1.56, .64, 1); --suave-salida: cubic-bezier(.22, 1, .36, 1);
+  --aura-1: rgba(47, 111, 192, .16); --aura-2: rgba(127, 104, 196, .14); --aura-3: rgba(242, 160, 112, .12); }
+:root[data-theme="dark"] { --aura-1: rgba(74, 120, 181, .22); --aura-2: rgba(127, 104, 196, .2); --aura-3: rgba(210, 105, 30, .1); }
+/* Fondo vivo: tres luces suaves que se mueven muy despacio detrás de todo. */
+body { position: relative; isolation: isolate; overflow-x: hidden; }
+body::before { content: ""; position: fixed; inset: -20vmax; z-index: -1; pointer-events: none;
+  background: radial-gradient(38vmax 38vmax at 18% 22%, var(--aura-1), transparent 70%),
+              radial-gradient(34vmax 34vmax at 82% 30%, var(--aura-2), transparent 70%),
+              radial-gradient(40vmax 40vmax at 50% 88%, var(--aura-3), transparent 70%);
+  animation: aura 28s ease-in-out infinite alternate; }
+@keyframes aura { 0% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(3vmax, -2vmax, 0) rotate(8deg); } 100% { transform: translate3d(-3vmax, 2vmax, 0) rotate(-6deg); } }
+
+/* Entrada de la página: una sola secuencia al abrir. */
+.cabecera { animation: entra-arriba .7s var(--suave-salida) both; }
+[role="tabpanel"] { animation: entra .6s .15s var(--suave-salida) both; }
+@keyframes entra-arriba { from { opacity: 0; transform: translateY(-18px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes entra { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+#rocky-cabecera { display: inline-flex; cursor: pointer; animation: salto 1s .35s var(--resorte) both; transform-origin: 50% 90%; }
+#rocky-cabecera svg { animation: flota 5s 1.4s ease-in-out infinite; }
+@keyframes salto { 0% { transform: scale(.3) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes flota { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-4px) rotate(-3deg); } }
+/* La animación de entrada convierte la cabecera en su propia capa: va por encima del contenido para que la barra fija no quede tapada. */
+.cabecera { position: relative; z-index: 20; box-shadow: 0 10px 30px -18px var(--sombra-barra); }
+/* En el teléfono la barra de pestañas (fija) vive dentro de la cabecera: sin transform, para que no se mueva con ella. */
+@media (max-width: 640px) { .cabecera { animation-name: aparece; } }
+@keyframes aparece { from { opacity: 0; } to { opacity: 1; } }
+
+/* Pestañas: una pastilla que se desliza hasta la elegida. */
+@media (min-width: 641px) { .pestanas { position: relative; } }
+.pestanas button { position: relative; z-index: 1; transition: color .3s; }
+.pestanas button[aria-selected="true"] { background: transparent; }
+.indicador { position: absolute; z-index: 0; top: 0; left: 0; border-radius: 999px; pointer-events: none;
+  background: linear-gradient(135deg, var(--azul), #5B5FD0); box-shadow: 0 6px 18px -6px rgba(47, 111, 192, .7);
+  transition: transform .45s var(--resorte), width .45s var(--resorte), height .3s; }
+.sin-indicador .pestanas button[aria-selected="true"] { background: var(--azul); }
+
+/* Botones: responden al puntero con un pequeño impulso. */
+.chip, .redondo, .boton, .boton-dibujo, .tema, .relacionadas button, .opcion {
+  transition: transform .25s var(--resorte), box-shadow .25s, border-color .25s, background-color .25s, color .25s; }
+.chip[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--fondo), 0 0 0 5px var(--borde, var(--azul-borde)); }
+@media (hover: hover) {
+  .chip:hover, .redondo:hover, .boton:hover, .boton-dibujo:hover, .relacionadas button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -10px var(--sombra-barra); }
+  .tema:hover { transform: rotate(-20deg) scale(1.06); }
+  .redondo:hover { color: #fff; background: var(--azul); border-color: var(--azul); }
+  .opcion:not(:disabled):hover { transform: translateX(6px); border-color: var(--borde); box-shadow: 0 8px 20px -14px var(--sombra-barra); }
+  .opcion:not(:disabled):hover .letra { background: var(--borde); color: #fff; }
+  .boton.primario:hover { box-shadow: 0 10px 22px -10px rgba(107, 79, 194, .8); }
+}
+.opcion .letra { transition: background-color .25s, color .25s, transform .3s var(--resorte); }
+.tema svg { transition: transform .5s var(--resorte); }
+.tema:active svg { transform: rotate(90deg) scale(.8); }
+
+/* Tarjeta: se inclina siguiendo el puntero y brilla donde está el cursor. */
+.tarjeta { position: relative; overflow: hidden; will-change: transform;
+  box-shadow: 0 18px 40px -26px var(--sombra-barra); transition: box-shadow .3s; }
+.tarjeta::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, .35), transparent 45%); }
+:root[data-theme="dark"] .tarjeta::after { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(125, 180, 242, .14), transparent 45%); }
+@media (hover: hover) { .tarjeta:hover { box-shadow: 0 26px 50px -24px var(--sombra-barra); } .tarjeta:hover::after { opacity: 1; } }
+.tarjeta > * { position: relative; z-index: 1; }
+.tarjeta .pista svg { transition: transform .6s var(--resorte); }
+.tarjeta:hover .pista svg { transform: rotate(180deg); }
+
+/* Diagramas: cada paso aparece en orden cuando llegas a él. */
+.revelar { opacity: 0; transform: translateY(18px) scale(.98); transition: opacity .55s var(--suave-salida), transform .55s var(--suave-salida); transition-delay: var(--retraso, 0ms); }
+.revelar.visible { opacity: 1; transform: none; }
+.flecha svg path:first-child, .capas .entre svg path:first-child { stroke-dasharray: 40; stroke-dashoffset: 0; }
+.revelar.visible .flecha svg path:first-child, .flecha.revelar.visible svg path:first-child { animation: dibuja .7s var(--retraso, 0ms) ease-out both; }
+@keyframes dibuja { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+.caja, .capa, .fila-eq > *, .mini { transition: transform .3s var(--resorte), box-shadow .3s; }
+@media (hover: hover) { .caja:hover, .capa:hover, .mini:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -16px var(--sombra-barra); } }
+.diagrama:focus { animation: resalta 1.2s ease-out; }
+@keyframes resalta { 0% { box-shadow: 0 0 0 0 rgba(47, 111, 192, .55); } 100% { box-shadow: 0 0 0 18px rgba(47, 111, 192, 0); } }
+
+/* Cuestionario */
+.progreso div { position: relative; overflow: hidden; background: linear-gradient(90deg, var(--lila-claro), var(--azul-claro)); }
+.progreso div::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .45), transparent); transform: translateX(-100%); animation: brillo 2.4s 1s ease-in-out infinite; }
+@keyframes brillo { to { transform: translateX(100%); } }
+.opcion.correcta .letra { animation: pop .5s var(--resorte); }
+@keyframes pop { 0% { transform: scale(.6); } 100% { transform: scale(1); } }
+.retro { animation: entra .45s var(--suave-salida) both; }
+.marcador { background: linear-gradient(135deg, var(--lila-claro), var(--azul-claro)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.particula { position: fixed; z-index: 50; pointer-events: none; width: 9px; height: 9px; border-radius: 2px; top: 0; left: 0; }
+.particula.huella { width: 14px; height: 14px; border-radius: 0; background: none !important; }
+
+/* Cambio de tema con un círculo que crece desde el botón. */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+@media (prefers-reduced-motion: reduce) {
+  body::before { animation: none; }
+  .revelar { opacity: 1; transform: none; }
+  .indicador { transition: none; }
+}
+@media print { body::before { display: none; } .revelar { opacity: 1 !important; transform: none !important; } }
+</style>
+</head>
+<body>
+<div class="envoltura">
+  <header class="cabecera">
+    <div class="marca">
+      <span id="rocky-cabecera"></span>
+      <div>
+        <h1 id="titulo">Repasa PetCare</h1>
+        <div class="lema" id="lema"></div>
+      </div>
+    </div>
+    <div class="acciones-cabecera">
+    <button class="tema" id="tema" type="button"></button>
+    <div class="pestanas" role="tablist" aria-label="Secciones">
+      <button role="tab" id="tab-tarjetas" aria-controls="sec-tarjetas" aria-selected="true">Tarjetas</button>
+      <button role="tab" id="tab-diagramas" aria-controls="sec-diagramas" aria-selected="false" tabindex="-1">Diagramas</button>
+      <button role="tab" id="tab-cuestionario" aria-controls="sec-cuestionario" aria-selected="false" tabindex="-1">Cuestionario</button>
+    </div>
+    </div>
+  </header>
+
+  <section id="sec-tarjetas" role="tabpanel" aria-labelledby="tab-tarjetas" style="display:flex;flex-direction:column;gap:20px">
+    <div class="chips" id="chips-tarjetas" role="group" aria-label="Elegir tema"></div>
+    <button class="tarjeta" id="tarjeta" type="button"></button>
+    <div class="controles">
+      <div class="pasos">
+        <button class="redondo" id="t-ant" type="button" aria-label="Tarjeta anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <span class="contador" id="t-contador" aria-live="polite"></span>
+        <button class="redondo" id="t-sig" type="button" aria-label="Tarjeta siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+      </div>
+      <button class="boton-dibujo" id="t-diagrama" type="button" hidden></button>
+    </div>
+  </section>
+
+  <section id="sec-diagramas" role="tabpanel" aria-labelledby="tab-diagramas" hidden style="display:flex;flex-direction:column;gap:20px"></section>
+
+  <section id="sec-cuestionario" role="tabpanel" aria-labelledby="tab-cuestionario" hidden style="display:flex;flex-direction:column;gap:20px">
+    <div class="chips" id="chips-cuestionario" role="group" aria-label="Elegir tema"></div>
+    <div id="cuestionario"></div>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* ===================== CONTENIDO =====================
+   Cada tarjeta: n (número), b (tema), d (dibujo relacionado o ""),
+   q (pregunta), s (en pocas palabras), a (detalle técnico), f (dónde verlo).
+   Cada pregunta del cuestionario: q, o (4 opciones), c (índice correcto), e (explicación). */
+const BLOQUES = [
+  { id: "comp", nombre: "Flutter vs Kotlin", fondo: "#221A3D", claro: "#F1ECFF", borde: "#7F52FF" },
+  { id: "base", nombre: "Bases de Flutter", fondo: "#26301A", claro: "#EEF5E3", borde: "#7A9E3F" },
+  { id: "flujo", nombre: "Flujo de datos", fondo: "#1B2E4A", claro: "#E3EEFB", borde: "#4A78B5" },
+  { id: "ui", nombre: "Pantallas (UI)", fondo: "#3A1F31", claro: "#FBE6F1", borde: "#A65A87" },
+  { id: "mvvm", nombre: "ViewModel y estado", fondo: "#2A2147", claro: "#ECE6FB", borde: "#7F68C4" },
+  { id: "async", nombre: "Future y async", fondo: "#3A2315", claro: "#FBEADF", borde: "#B5703F" },
+  { id: "supa", nombre: "Supabase y seguridad", fondo: "#3A1E1E", claro: "#FBE4E4", borde: "#B05A5A" },
+  { id: "repo", nombre: "Repositorio y caso de uso", fondo: "#1D3320", claro: "#E3F3E2", borde: "#5F9E5A" },
+  { id: "enc", nombre: "Privado y público", fondo: "#252E3B", claro: "#E8ECF2", borde: "#6C7A8F" },
+  { id: "prov", nombre: "Provider", fondo: "#3A3012", claro: "#FBF1D3", borde: "#A68A2C" },
+  { id: "nav", nombre: "Navegación y sesión", fondo: "#17342E", claro: "#DDF2EC", borde: "#4C9D8B" },
+  { id: "test", nombre: "Pruebas y calidad", fondo: "#1E2B33", claro: "#E0EDF3", borde: "#5A8FA6" }
+];
+const NOMBRES_DIAGRAMAS = {
+  Equivalencias: "Flutter ↔ Kotlin",
+  QuienGuarda: "¿Quién guarda los datos?",
+  Escritura: "Guardar a Rocky",
+  Lectura: "La lista al volver",
+  Sesion: "Iniciar sesión",
+  Provider: "Provider entrega las piezas",
+  Navegacion: "Abrir el detalle"
+};
+const TARJETAS = [
+  { n: 6, b: "flujo", d: "Escritura", q: "¿Qué pasa, paso a paso, desde que tocas «Guardar» hasta que Rocky queda guardado en Supabase?",
+    s: "Los datos pasan de mano en mano: la pantalla arma la mascota, el ViewModel organiza, el caso de uso revisa, el repositorio sube la foto y traduce, el servicio habla con Supabase y Supabase lo guarda.",
+    a: "MascotaFormScreen._guardar arma un objeto Mascota y llama a vm.guardar(mascota, fotoNueva). MascotaFormViewModel valida con GuardarMascotaUseCase.validar, pone guardando = true y llama a GuardarMascotaUseCase.guardar, que llama a MascotaRepository.guardar. MascotaRepositoryImpl sube la foto con MascotaService.subirFoto (si hay), y luego MascotaService.guardar hace insert si id es null o update si no, con .select().single(). Al volver, la pantalla muestra «Mascota registrada» y hace context.pop().",
+    k: "En Kotlin: MascotaFormScreen → MascotaFormRoute → MascotaFormViewModel (viewModelScope.launch) → GuardarMascotaUseCase (operator fun invoke) → MascotaRepository → MascotaDao (@Insert) → Room. En Flutter, el Service ocupa el lugar del DAO y Supabase el de Room.",
+    f: "mascota_form_screen.dart · mascota_form_view_model.dart · guardar_mascota_use_case.dart · mascota_repository_impl.dart · mascota_service.dart" },
+  { n: 7, b: "flujo", d: "Lectura", q: "Supabase no avisa cuando cambia una tabla. Entonces, ¿cómo aparece Rocky en la lista al volver del formulario?",
+    s: "La lista vuelve a preguntar cuando vuelves a verla. Es como revisar el buzón cada vez que entras a casa, en lugar de que el cartero toque el timbre.",
+    a: "No usamos Supabase Realtime: los datos se piden con Future. Las pestañas siguen montadas (StatefulShellRoute.indexedStack), así que MascotasScreen envuelve su contenido en RecargarAlVolver. Ese widget escucha al GoRouterDelegate y, cuando /mascotas vuelve a ser la ruta visible, llama a vm.cargar(silencioso: true): pide la lista otra vez sin mostrar el indicador de carga. Inicio hace lo mismo con /inicio.",
+    k: "En Kotlin, MascotaDao.obtenerMascotas() devolvía Flow<List<MascotaEntity>>: Room volvía a emitir solo y la lista se actualizaba sin hacer nada. Supabase sin Realtime no avisa, por eso en Flutter existe RecargarAlVolver.",
+    f: "core/router/recargar_al_volver.dart · mascotas_screen.dart · inicio_screen.dart" },
+  { n: 8, b: "flujo", d: "QuienGuarda", q: "¿Quién guarda los datos para siempre? ¿Qué guarda el teléfono?",
+    s: "Supabase es el archivador: ahí viven mascotas, cuidados y fotos. El teléfono solo guarda dos cosas pequeñas: la sesión (cifrada) y tus ajustes (tema y orden).",
+    a: "Los datos de negocio viven solo en Supabase: Postgres (tablas mascotas, tipos_cuidado, cuidados) y Storage (bucket fotos-mascotas). No hay base de datos local ni caché: el enunciado lo prohíbe, y sin conexión la app muestra el error con «Reintentar». En el teléfono solo quedan la sesión, cifrada con flutter_secure_storage, y las preferencias, en shared_preferences.",
+    k: "En Kotlin, Room (SQLite petcare_database, en el teléfono) era la única fuente de verdad y funcionaba sin internet; DataStore (petcare_preferencias) guardaba los ajustes. Ahora Supabase ocupa el lugar de Room y shared_preferences el de DataStore.",
+    f: "supabase/esquema.sql · core/sesion/almacen_sesion_seguro.dart · ajustes/data/preferencias_repository_impl.dart" },
+  { n: 9, b: "flujo", d: "QuienGuarda", q: "¿Qué tablas tiene PetCare y cómo se relacionan?",
+    s: "Tres tablas: mascotas y tipos de cuidado (las «maestras») y cuidados, que une a las dos: «a Rocky le pusieron la vacuna tal día».",
+    a: "mascotas y tipos_cuidado son tablas maestras; cuidados es la transaccional, con llaves foráneas a las dos. mascota_id tiene on delete cascade: al borrar una mascota se borran sus cuidados. usuario_id tiene default auth.uid(), así que Supabase lo rellena con el usuario de la sesión. tipos_cuidado es un catálogo fijo con cuatro filas (Vacunación, Baño, Desparasitación, Visita veterinaria).",
+    k: "En Kotlin eran tres @Entity (MascotaEntity, TipoCuidadoEntity, CuidadoEntity) con @ForeignKey(onDelete = CASCADE) hacia la mascota y RESTRICT hacia el tipo. En Flutter las tablas se escriben en SQL (esquema.sql) y la llave al tipo, sin cascade, también impide borrar un tipo en uso.",
+    f: "supabase/esquema.sql" },
+  { n: 10, b: "flujo", d: "", q: "¿Para qué sirven fromMap y toMap en los modelos?",
+    s: "Traducen entre «cómo se llama en Dart» y «cómo se llama en la tabla»: pesoKg en la app, peso_kg en Supabase.",
+    a: "Supabase devuelve cada fila como Map<String, dynamic>. Mascota.fromMap convierte esa fila en un objeto Dart (peso_kg → pesoKg, fecha de texto → DateTime). toMap hace lo contrario para insertar o actualizar, y no lleva id ni usuario_id porque los genera la base. Las fechas se envían como yyyy-MM-dd con fechaSql. Cuidado.fromMap además lee el nombre del tipo y de la mascota de las relaciones tipos_cuidado(nombre) y mascotas(nombre).",
+    k: "En Kotlin: toModel() y toEntity() convertían entre MascotaEntity y Mascota, y Room hacía el resto con anotaciones. En Flutter, fromMap y toMap trabajan con Map<String, dynamic> a mano, porque Supabase devuelve JSON.",
+    f: "mascotas/domain/mascota.dart · cuidados/domain/cuidado.dart · core/utilidades/fecha_sql.dart" },
+  { n: 11, b: "ui", d: "Provider", q: "¿Dónde se crea el ViewModel de una pantalla? ¿Por qué no lo crea la pantalla?",
+    s: "Lo crea la ruta y se lo pasa a la pantalla. La pantalla solo lo usa para dibujar, como un televisor que recibe la señal.",
+    a: "En app_router.dart cada GoRoute envuelve su pantalla en ChangeNotifierProvider(create: (context) => MascotasViewModel(context.read<MascotaRepository>())..cargar()). La pantalla lo pide con context.watch<MascotasViewModel>(). Así la pantalla no sabe de repositorios ni de Supabase, y en las pruebas se le puede dar un ViewModel con un repositorio falso.",
+    k: "En Kotlin: MascotasRoute pedía el ViewModel con hiltViewModel() y Hilt lo creaba (@HiltViewModel, @Inject constructor). En Flutter: ChangeNotifierProvider(create: …) en la ruta de go_router.",
+    f: "core/router/app_router.dart" },
+  { n: 12, b: "ui", d: "", q: "¿Qué diferencia hay entre context.watch, context.read y context.select?",
+    s: "watch: «avísame si cambia». read: «dámelo una vez». select: «avísame solo si cambia esta parte».",
+    a: "context.watch<T>() se suscribe: el widget se reconstruye en cada notifyListeners; se usa en build. context.read<T>() obtiene el objeto sin suscribirse; se usa en callbacks como onPressed. context.select<T, R>() se suscribe solo a una parte: app.dart usa context.select<AjustesViewModel, Tema>((a) => a.tema) para que MaterialApp se reconstruya solo si cambia el tema.",
+    k: "En Kotlin: viewModel.uiState.collectAsStateWithLifecycle() ≈ context.watch; llamar a viewModel::actualizarBusqueda desde un onClick ≈ context.read. context.select no tenía un equivalente tan directo: se pasaban solo los valores necesarios.",
+    f: "app.dart · cualquier *_screen.dart" },
+  { n: 13, b: "ui", d: "Lectura", q: "¿La pantalla decide redibujarse sola? ¿Qué la hace redibujarse?",
+    s: "No: la redibujan. Cuando el ViewModel cambia algo y avisa, las pantallas que lo «miran» se vuelven a dibujar.",
+    a: "El ViewModel extiende ChangeNotifier. Cuando cambia su estado llama a notifyListeners(); Provider reconstruye los widgets que hicieron context.watch de ese ViewModel. Flutter vuelve a ejecutar su método build() con los valores nuevos y actualiza solo lo que cambió.",
+    k: "En Kotlin: _uiState.value = … emitía en el StateFlow, la Route lo recolectaba y Compose recomponía. En Flutter: cambiar el campo y llamar a notifyListeners() hace que Provider reconstruya con build().",
+    f: "cualquier *_view_model.dart" },
+  { n: 14, b: "ui", d: "", q: "¿Cuáles son los cuatro estados que muestra cada pantalla que carga datos?",
+    s: "Cargando (ruedita), datos (la lista), vacío (un mensaje con una acción) y error (mensaje con «Reintentar»).",
+    a: "Cada pantalla hace switch sobre EstadoCarga: Cargando → CircularProgressIndicator; Datos → el contenido; Vacio → VistaVacia (por ejemplo, «Aún no tienes mascotas» con «Registrar mascota»); ErrorCarga → VistaError con el mensaje del Fallo y el botón «Reintentar», que vuelve a llamar a cargar(). VistaVacia y VistaError están en core/widgets y las usan todos.",
+    k: "En Kotlin, MascotasUiState era una sealed interface con tres estados (Loading, Success, Error), y la lista vacía se mostraba dentro de Success. En Flutter, EstadoCarga separa Vacio como cuarto estado.",
+    f: "core/estado/estado_carga.dart · core/widgets/vista_vacia.dart · core/widgets/vista_error.dart" },
+  { n: 15, b: "ui", d: "", q: "¿Cómo evita la app que pierdas lo que escribiste en un formulario?",
+    s: "Si escribiste algo y tocas «atrás», te pregunta «¿Descartar cambios?». Si no escribiste nada, sale directo.",
+    a: "MascotaFormScreen y CuidadoFormScreen envuelven su Scaffold en PopScope(canPop: !_hayCambios). Si hay cambios, onPopInvokedWithResult muestra confirmarDescartar(context), un AlertDialog con «Seguir editando» y «Descartar». Funciona con la flecha de la app y con el gesto atrás del sistema. Al guardar no pregunta.",
+    k: "En Kotlin no se avisaba al salir con cambios. El equivalente en Compose sería BackHandler { … }; en Flutter se usa PopScope(canPop:, onPopInvokedWithResult:).",
+    f: "core/widgets/confirmar_descartar.dart · mascota_form_screen.dart · cuidado_form_screen.dart" },
+  { n: 16, b: "mvvm", d: "", q: "¿Qué es EstadoCarga y por qué es una clase sealed?",
+    s: "Es la «foto» de la pantalla: cargando, con datos, vacía o con error. Como un semáforo, solo puede estar en una a la vez.",
+    a: "EstadoCarga<T> es una sealed class con cuatro variantes: Cargando, Datos(valor), Vacio y ErrorCarga(mensaje). Al ser sealed, el switch de la pantalla es exhaustivo: el compilador obliga a manejar las cuatro. Evita estados imposibles, como «cargando y con error a la vez».",
+    k: "En Kotlin: sealed interface MascotasUiState y un when exhaustivo. En Dart 3: sealed class EstadoCarga y un switch exhaustivo, con la misma garantía del compilador.",
+    f: "core/estado/estado_carga.dart" },
+  { n: 17, b: "mvvm", d: "", q: "¿Qué es un ChangeNotifier y qué hace notifyListeners()?",
+    s: "Es un objeto que puede avisar «¡cambié!». notifyListeners() es el aviso.",
+    a: "Todos los ViewModels extienden ChangeNotifier. Guardan su estado en campos (por ejemplo, _estado) y, después de cambiarlo, llaman a notifyListeners() para que se reconstruyan los widgets suscritos. ChangeNotifierProvider se encarga de crearlo y de llamar a dispose() cuando la pantalla se cierra.",
+    k: "En Kotlin: class MascotasViewModel : ViewModel() con private val _uiState = MutableStateFlow(…) y val uiState: StateFlow. En Flutter, el ViewModel extiende ChangeNotifier y notifyListeners() hace lo que antes hacía emitir en el StateFlow.",
+    f: "cualquier *_view_model.dart" },
+  { n: 18, b: "mvvm", d: "", q: "¿Por qué varios ViewModels revisan si ya fueron descartados (_cerrado, _descartado, _solicitud)?",
+    s: "Porque la respuesta de internet puede llegar cuando ya cerraste la pantalla. Avisar a una pantalla que ya no existe da error.",
+    a: "Llamar a notifyListeners() después de dispose() lanza una excepción. Por eso MascotasViewModel usa _cerrado, CuidadoFormViewModel sobrescribe notifyListeners con _descartado, y DetalleMascotaViewModel e InicioViewModel usan un contador _solicitud: si llega la respuesta de una petición vieja, se ignora. Así una respuesta lenta no pisa a una más nueva.",
+    k: "En Kotlin no hacía falta: al destruirse el ViewModel, viewModelScope cancelaba sus corrutinas, y el código relanzaba CancellationException. Un Future de Dart no se cancela, por eso se usan _cerrado, mounted o el contador _solicitud.",
+    f: "mascotas_view_model.dart · cuidado_form_view_model.dart · detalle_mascota_view_model.dart · inicio_view_model.dart" },
+  { n: 19, b: "mvvm", d: "Lectura", q: "¿Qué es la recarga silenciosa (cargar(silencioso: true))?",
+    s: "Vuelve a pedir los datos sin quitar lo que ya ves. Así la pantalla no parpadea con la ruedita.",
+    a: "cargar() normal pone Cargando y muestra el indicador. Con silencioso: true, si el estado ya es Datos, se mantiene mientras llega la respuesta, y luego se reemplaza. Se usa al deslizar para actualizar (RefreshIndicator), al volver a una pestaña (RecargarAlVolver) y al regresar de un formulario al detalle.",
+    k: "En Kotlin no existía el problema: el Flow de Room emitía Success → Success sin pasar por Loading. En Flutter hay que decirlo explícitamente con cargar(silencioso: true).",
+    f: "mascotas_view_model.dart · detalle_mascota_view_model.dart · inicio_view_model.dart" },
+  { n: 20, b: "mvvm", d: "Provider", q: "¿Por qué SesionViewModel y AjustesViewModel son globales y los demás no?",
+    s: "Porque los necesita toda la app: el router mira la sesión y la app entera mira el tema. Los demás solo los usa una pantalla.",
+    a: "Se registran en el MultiProvider de app.dart. SesionViewModel lo usa el router como refreshListenable. AjustesViewModel lo lee MaterialApp (tema) y las listas de mascotas e historial (orden). Los ViewModels de pantalla se crean en cada ruta y se destruyen al salir.",
+    k: "En Kotlin, los repositorios eran @Singleton en RepositoryModule y MainActivity leía las preferencias para pasar darkTheme a PetCareTheme. En Flutter, AjustesViewModel es global y MaterialApp lee el tema con context.select.",
+    f: "app.dart" },
+  { n: 21, b: "mvvm", d: "", q: "¿Qué pasa al cambiar el tema en Ajustes? ¿Y si falla el guardado?",
+    s: "El tema cambia al instante y luego se guarda. Si no se pudo guardar, vuelve al anterior y se avisa.",
+    a: "AjustesViewModel.cambiarTema es «optimista»: cambia el valor, llama a notifyListeners() y después PreferenciasRepository.guardar. Si guardar lanza un Fallo, revierte al valor anterior, vuelve a notificar y relanza el Fallo para que la pantalla muestre un SnackBar. Si eliges la opción que ya estaba, no hace nada.",
+    k: "En Kotlin: PreferenciasRepository escribía con DataStore.edit { } y la UI reaccionaba al Flow de preferencias cuando terminaba de guardar. En Flutter se aplica primero (optimista) y se revierte si falla.",
+    f: "ajustes/presentation/ajustes_view_model.dart" },
+  { n: 22, b: "async", d: "", q: "¿Qué son Future, async y await?",
+    s: "Un Future es una promesa: «el resultado llegará después». await espera ese resultado sin congelar la app.",
+    a: "Todas las llamadas a Supabase devuelven Future (por ejemplo, Future<List<Mascota>> obtenerMascotas()). Una función async puede usar await para esperar sin bloquear el hilo de la interfaz: mientras tanto, Flutter sigue dibujando la ruedita de carga.",
+    k: "En Kotlin: suspend fun + viewModelScope.launch { }. await ≈ llamar a una función suspend dentro de una corrutina; Future ≈ Deferred. Ninguno de los dos congela la interfaz.",
+    f: "cualquier *_repository.dart" },
+  { n: 23, b: "async", d: "", q: "¿Qué hace main() antes de mostrar la primera pantalla?",
+    s: "Prepara dos cosas a la vez: conecta con Supabase (y recupera la sesión) y lee tus ajustes. Así la app abre ya en tu pantalla y con tu tema.",
+    a: "main() revisa que exista la configuración (Entorno.estaConfigurado) y espera en paralelo, con (…).wait, a Supabase.initialize(...) con AlmacenSesionSeguro y a preferenciasRepository.leer(). Después llama a runApp(PetCareApp(...)). Por eso la sesión ya está restaurada y el tema oscuro no aparece primero en claro.",
+    k: "En Kotlin: PetCareApplication (@HiltAndroidApp), MainActivity (@AndroidEntryPoint) y setContent { PetCareTheme { PetCareApp(…) } }, con una ruta Splash al inicio. runApp(…) ≈ setContent { }.",
+    f: "lib/main.dart" },
+  { n: 24, b: "async", d: "Sesion", q: "¿Dónde se usa un Stream y por qué los datos no son Stream?",
+    s: "Solo la sesión es un Stream: Supabase avisa cuando entras o sales. Las mascotas y los cuidados se piden cuando hacen falta.",
+    a: "AuthRepository.cambiosDeSesion es un Stream<Usuario?> que viene de onAuthStateChange del SDK. SesionViewModel se suscribe con listen en su constructor y cancela la suscripción en dispose. Los datos de negocio se piden con Future y se vuelven a pedir al volver a la pantalla o al deslizar: no usamos Realtime.",
+    k: "En Kotlin: Flow y collect { }. En Flutter: Stream y listen(…), y StreamSubscription.cancel() ≈ cancelar el Job de la corrutina.",
+    f: "auth/presentation/sesion_view_model.dart · auth/data/auth_service.dart" },
+  { n: 25, b: "supa", d: "QuienGuarda", q: "¿Qué es RLS y qué reglas tiene PetCare?",
+    s: "RLS son reglas dentro de la base de datos: «cada quien solo ve y toca lo suyo». Aunque alguien intente saltarse la app, la base dice que no.",
+    a: "Row Level Security filtra cada consulta según el usuario de la sesión. Políticas: «mascotas propias» (usuario_id = auth.uid()), «cuidados propios» (además, la mascota debe ser del usuario), «catálogo de solo lectura» en tipos_cuidado y «fotos propias» en Storage (la carpeta debe ser el id del usuario). Sin sesión, las tablas devuelven listas vacías.",
+    k: "En Kotlin no existía: los datos estaban en el teléfono de una sola persona. Al pasar a la nube con varias cuentas, RLS es lo que separa los datos de cada usuario.",
+    f: "supabase/esquema.sql" },
+  { n: 26, b: "supa", d: "", q: "¿Qué error de seguridad encontramos y cómo se corrigió?",
+    s: "Se podía registrar un cuidado en la mascota de otra persona si sabías su número. Se arregló con una regla que revisa que la mascota sea tuya.",
+    a: "La política original de cuidados solo exigía usuario_id = auth.uid(). La llave foránea a mascotas no pasa por RLS, así que se podía insertar un cuidado con el mascota_id de otro usuario. Se agregó al with check un exists (select 1 from mascotas m where m.id = mascota_id and m.usuario_id = auth.uid()). Probado con dos cuentas por la API: ahora responde 403.",
+    k: "En Room, la llave foránea bastaba porque todo era del mismo usuario. En Supabase, con varios usuarios, una llave foránea no revisa de quién es la fila: hace falta la política RLS.",
+    f: "supabase/esquema.sql · PR #5" },
+  { n: 27, b: "supa", d: "QuienGuarda", q: "¿Dónde se guarda la sesión y por qué no en shared_preferences?",
+    s: "En una caja fuerte del teléfono (flutter_secure_storage). shared_preferences es como una libreta sin candado, y el enunciado lo prohíbe para la sesión.",
+    a: "AlmacenSesionSeguro extiende LocalStorage del SDK y guarda la sesión con flutter_secure_storage (cifrada con el Keystore de Android) bajo la clave petcare.sesion_supabase. Se le pasa a Supabase.initialize en authOptions. Sin esto, el SDK la guardaría en shared_preferences, en texto plano.",
+    k: "En Kotlin no había sesión. DataStore ≈ shared_preferences (texto plano); el equivalente cifrado sería EncryptedSharedPreferences, que es lo que hace flutter_secure_storage en Android.",
+    f: "core/sesion/almacen_sesion_seguro.dart · lib/main.dart" },
+  { n: 28, b: "supa", d: "", q: "¿Cómo se guardan y se muestran las fotos?",
+    s: "Se suben a una carpeta privada con tu nombre de usuario. Para verlas se pide un permiso temporal (un enlace que vence en una hora).",
+    a: "image_picker devuelve la foto ya reducida (maxWidth 1024, calidad 70), desde la cámara o la galería. MascotaService.subirFoto la sube al bucket privado fotos-mascotas en <usuario>/<marca de tiempo>.<extensión> con su tipo MIME. En la tabla solo se guarda foto_path. Para mostrarla, urlFoto pide createSignedUrl(ruta, 3600): un enlace válido por una hora.",
+    k: "En Kotlin, la foto se elegía con rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()), se guardaba el permiso con takePersistableUriPermission y Room guardaba fotoUri. No había cámara. En Flutter: image_picker (cámara o galería), Storage y una URL firmada.",
+    f: "mascotas/data/mascota_service.dart · mascota_form_screen.dart" },
+  { n: 29, b: "supa", d: "", q: "¿Cómo conoce la app la URL y la clave de Supabase? ¿Es peligroso que la clave esté en la app?",
+    s: "Se pasan al compilar desde env.json, que no se sube a GitHub. La clave «pública» se puede tener en la app porque las reglas RLS protegen los datos.",
+    a: "Se ejecuta con --dart-define-from-file=env.json y Entorno las lee con String.fromEnvironment. env.json está en .gitignore; en el repo solo va env.ejemplo.json vacío. La clave publishable (anon) está pensada para ir en la app: lo que protege los datos es RLS. La clave service_role y las contraseñas nunca entran al repo.",
+    k: "En Kotlin no se necesitaban claves: todo era local. Si hiciera falta, sería buildConfigField en build.gradle.kts y se leería con BuildConfig.X; String.fromEnvironment(…) cumple ese papel en Flutter.",
+    f: "core/config/entorno.dart · env.ejemplo.json · .vscode/launch.json" },
+  { n: 30, b: "repo", d: "", q: "¿Qué se gana separando el contrato (MascotaRepository) de su implementación (MascotaRepositoryImpl)?",
+    s: "El contrato dice «qué se puede hacer»; la implementación, «cómo». El ViewModel solo conoce el contrato, así en las pruebas se usa uno de mentira.",
+    a: "MascotaRepository es una clase abstracta en domain/. MascotaRepositoryImpl, en data/, la implementa con Supabase. app.dart registra Provider<MascotaRepository>(create: … MascotaRepositoryImpl(…)), así que todos piden el contrato. En las pruebas, mocktail crea un repositorio falso con class _Repo extends Mock implements MascotaRepository.",
+    k: "En Kotlin: interface MascotaRepository + class MascotaRepositoryImpl, unidas en RepositoryModule con @Provides fun provideMascotaRepository(dao): MascotaRepository. En Flutter: abstract class + Provider<MascotaRepository>(create: …Impl(…)).",
+    f: "mascotas/domain/mascota_repository.dart · mascotas/data/mascota_repository_impl.dart · app.dart" },
+  { n: 31, b: "repo", d: "Escritura", q: "¿Qué diferencia hay entre un Service y un Repository?",
+    s: "El servicio habla con Supabase. El repositorio traduce: convierte las filas en modelos y los errores técnicos en mensajes en español.",
+    a: "El Service solo hace llamadas al SDK, por ejemplo _cliente.from('mascotas').select(), y devuelve Map. El RepositoryImpl convierte esos mapas con fromMap y envuelve cada llamada en _traducir para lanzar un Fallo. Así, si mañana cambiara Supabase, solo cambiarían los servicios.",
+    k: "En Kotlin, el DAO hacía el papel del Service: @Query(\"SELECT * FROM mascotas …\") y Room generaba la implementación. En Flutter el Service se escribe a mano con from('mascotas').select().",
+    f: "*/data/*_service.dart · */data/*_repository_impl.dart" },
+  { n: 32, b: "repo", d: "", q: "¿Qué hace _traducir en los repositorios?",
+    s: "Atrapa cualquier error y lo convierte en un mensaje entendible: «Sin conexión a internet», «Correo o contraseña incorrectos»…",
+    a: "Es un try/catch alrededor de cada llamada. Si ya es un Fallo, lo deja pasar. Si esErrorDeRed(error) (SocketException, TimeoutException, ClientException…), lanza FalloRed. En auth, si es AuthException, lanza FalloSesion con un mensaje según el código ('invalid_credentials' → «Correo o contraseña incorrectos»). Cualquier otro error, FalloServidor. El ViewModel hace on Fallo catch (f) y muestra f.mensaje.",
+    k: "En Kotlin: try/catch en el ViewModel, relanzando CancellationException y pasando a MascotasUiState.Error(\"No se pudieron cargar las mascotas\"). En Dart: on TipoDeError catch (e) ≈ catch (e: TipoDeError), y los Fallo llevan el mensaje en español desde el repositorio.",
+    f: "core/errores/fallo.dart · auth/data/auth_repository_impl.dart" },
+  { n: 33, b: "repo", d: "Escritura", q: "¿Qué hace GuardarMascotaUseCase?",
+    s: "Es el revisor antes de guardar: nombre y especie obligatorios, fecha de nacimiento no futura y peso mayor que cero.",
+    a: "validar(mascota) devuelve un mapa campo → mensaje («Ingresa un nombre», «La fecha no puede ser futura», «El peso debe ser mayor que cero»). guardar(mascota, fotoNueva) vuelve a validar, lanza ValidacionMascotaException si algo falla y, si todo está bien, llama al repositorio. El repositorio decide insertar o actualizar según si id es null.",
+    k: "En Kotlin: suspend operator fun invoke(formulario, hoyEnDias) se llamaba como función, y devolvía ResultadoGuardado.Guardada o Invalida(mensaje), sin excepciones. En Flutter: validar() devuelve un mapa de errores y guardar() lanza ValidacionMascotaException.",
+    f: "mascotas/domain/guardar_mascota_use_case.dart" },
+  { n: 34, b: "repo", d: "", q: "Al eliminar a Rocky, ¿qué pasa con sus cuidados y con su foto?",
+    s: "Los cuidados se borran solos en la base (en cascada). La foto la borra la app; si eso falla, Rocky igual queda eliminado.",
+    a: "MascotaRepositoryImpl.eliminar lee la mascota, borra la fila y luego intenta borrar la foto del bucket. Los cuidados se borran por on delete cascade en Postgres. Si falla solo el borrado de la foto, se ignora: la mascota ya se eliminó y una foto huérfana no afecta al usuario. Antes esto mostraba un error falso; se corrigió en el PR #5.",
+    k: "En Kotlin: @Delete en MascotaDao y ForeignKey.CASCADE en CuidadoEntity. Como la foto era una Uri de otra app, no había archivo propio que borrar.",
+    f: "mascotas/data/mascota_repository_impl.dart · supabase/esquema.sql" },
+  { n: 35, b: "enc", d: "", q: "En Dart, ¿qué significa que un nombre empiece con guion bajo (_estado)?",
+    s: "Es privado: solo lo puede usar el archivo donde está. Afuera se ve una «ventana» de solo lectura (estado).",
+    a: "En Dart, _ hace privado un nombre para su librería (su archivo). DetalleMascotaViewModel tiene EstadoCarga _estado y expone get estado => _estado. Solo el ViewModel cambia _estado; la pantalla solo lo lee.",
+    k: "En Kotlin: private val _uiState + val uiState: StateFlow. Ojo: en Kotlin, private es privado a la clase; en Dart, el guion bajo hace privado al archivo (librería).",
+    f: "detalle_mascota_view_model.dart · cuidado_form_view_model.dart" },
+  { n: 36, b: "enc", d: "", q: "¿Por qué el repositorio dentro del ViewModel es final y privado (_repositorio)?",
+    s: "Es una herramienta interna del ViewModel. La pantalla pide las cosas al ViewModel, como pedirle al mesero en vez de entrar a la cocina.",
+    a: "final: no se reemplaza después de crearse. Privado: la pantalla no puede saltarse al ViewModel y llamar al repositorio directamente. Todo pasa por los métodos públicos del ViewModel, como cargar(), buscar() o guardar().",
+    k: "En Kotlin: @Inject constructor(private val repository: MascotaRepository). En Dart: MascotasViewModel(this._repositorio) con final MascotaRepository _repositorio.",
+    f: "cualquier *_view_model.dart" },
+  { n: 37, b: "prov", d: "Provider", q: "¿Qué es la inyección de dependencias y cómo la hace Provider?",
+    s: "En vez de que cada clase fabrique sus piezas, alguien se las entrega listas. Aquí ese «alguien» es Provider.",
+    a: "PetCareApp monta un MultiProvider con todas las piezas: el SupabaseClient, los servicios, los repositorios (registrados por su contrato) y los ViewModels globales. Cada pieza pide las anteriores con context.read<T>(). Ninguna clase crea su propio cliente de Supabase ni su propio repositorio.",
+    k: "En Kotlin: Hilt, con @HiltAndroidApp, @AndroidEntryPoint, @Module @InstallIn(SingletonComponent::class), @Provides y @Singleton. En Flutter: MultiProvider en app.dart y context.read<T>(), sin generación de código.",
+    f: "lib/app.dart" },
+  { n: 38, b: "prov", d: "Provider", q: "¿En qué orden se registran las piezas en el MultiProvider y por qué ese orden?",
+    s: "Primero lo básico y después lo que depende de eso: cliente → servicios → repositorios → ViewModels globales.",
+    a: "Provider<SupabaseClient>.value → Provider<AuthService>, MascotaService, CuidadoService, TipoCuidadoService → Provider<AuthRepository>, MascotaRepository, GuardarMascotaUseCase, TipoCuidadoRepository, CuidadoRepository, PreferenciasRepository → ChangeNotifierProvider<SesionViewModel> y <AjustesViewModel>. Cada create usa context.read de algo registrado antes; si el orden fuera otro, no lo encontraría.",
+    k: "En Kotlin, Hilt armaba solo el grafo de dependencias y el orden no importaba. Con Provider sí importa: cada pieza debe registrarse antes de la que la usa.",
+    f: "lib/app.dart" },
+  { n: 39, b: "prov", d: "", q: "¿Qué diferencia hay entre Provider y ChangeNotifierProvider?",
+    s: "Provider entrega algo que no cambia (un repositorio). ChangeNotifierProvider entrega algo que avisa cuando cambia (un ViewModel).",
+    a: "Provider<T> solo entrega un objeto. ChangeNotifierProvider<T> además escucha sus notifyListeners() para reconstruir a quien hizo watch, y llama a dispose() cuando sale del árbol. Por eso los repositorios van con Provider y los ViewModels con ChangeNotifierProvider.",
+    k: "En Kotlin: @Provides @Singleton para repositorios y @HiltViewModel + hiltViewModel() para ViewModels. ChangeNotifierProvider llama a dispose() como Android llamaba a onCleared().",
+    f: "lib/app.dart · core/router/app_router.dart" },
+  { n: 40, b: "nav", d: "Navegacion", q: "¿Dónde están las rutas y cómo se organizan?",
+    s: "Todas están en app_router.dart: diez rutas. Tres son pestañas (Inicio, Mascotas, Ajustes); las demás se abren desde otra pantalla.",
+    a: "crearRouter(sesion) crea el GoRouter. /sign-in, /sign-up y /tipos-cuidado van sueltas. Las pestañas van en un StatefulShellRoute.indexedStack con tres ramas: /inicio; /mascotas con sus hijas nueva, :id, :id/editar y :id/cuidados/nuevo; y /ajustes. indexedStack mantiene cada pestaña viva al cambiar a otra.",
+    k: "En Kotlin: NavHost con composable<PetCareRoute.Mascotas> { … } y rutas en una sealed interface @Serializable. Las pestañas conservaban su estado con popUpTo { saveState = true } y restoreState = true; en Flutter lo hace StatefulShellRoute.indexedStack.",
+    f: "core/router/app_router.dart" },
+  { n: 41, b: "nav", d: "Sesion", q: "¿Cómo impide la app entrar a /mascotas sin sesión?",
+    s: "Antes de cada navegación, el router pregunta «¿hay sesión?». Si no hay, te manda a iniciar sesión. Si ya hay, no te deja volver al login.",
+    a: "GoRouter tiene redirect: (context, state) => redirigir(haySesion: sesion.haySesion, ruta: state.matchedLocation). redirigir es una función pura: sin sesión y ruta no pública → /sign-in; con sesión en /sign-in, /sign-up o / → /inicio; si no, null. Con refreshListenable: sesion, el redirect se reevalúa cuando cambia la sesión, así que nadie navega a mano después de iniciar o cerrar sesión.",
+    k: "En Kotlin no había sesión ni rutas protegidas; tras el Splash se navegaba con navigate(PetCareRoute.Home) { popUpTo<Splash> { inclusive = true } }. go_router lo resuelve de forma declarativa con redirect.",
+    f: "core/router/app_router.dart · test/core/router/redirect_test.dart" },
+  { n: 42, b: "nav", d: "Navegacion", q: "¿Cómo llega el id de la mascota a su pantalla de detalle?",
+    s: "El número viaja en la dirección (/mascotas/9). El router lo convierte en número y se lo da al ViewModel. Si no es un número, muestra «no encontrada».",
+    a: "La ruta es :id. _conId(state, construir) hace int.tryParse(state.pathParameters['id']); si es null devuelve PantallaNoEncontrada, y si no, construye DetalleMascotaViewModel(id, …)..cargar(). Las pantallas no leen parámetros de la ruta: reciben el id ya convertido en el ViewModel.",
+    k: "En Kotlin: data class DetalleMascota(val mascotaId: Long) y, en el ViewModel, savedStateHandle.toRoute<…>().mascotaId: tipado y sin conversión. En go_router el :id llega como texto y _conId lo convierte con int.tryParse.",
+    f: "core/router/app_router.dart · core/router/pantalla_no_encontrada.dart" },
+  { n: 43, b: "nav", d: "", q: "¿Por qué /mascotas/nueva se declara antes que /mascotas/:id?",
+    s: "Porque el router prueba en orden. Si :id fuera primero, «nueva» se tomaría como si fuera un número de mascota.",
+    a: "go_router compara las rutas en el orden en que se declaran. :id acepta cualquier texto, incluido «nueva». Declarando nueva primero, esa dirección abre el formulario de registro y no un detalle con un id inválido.",
+    k: "En Kotlin, con rutas tipadas (@Serializable), este problema no existe. En go_router las rutas son texto y se comparan en orden.",
+    f: "core/router/app_router.dart" },
+  { n: 44, b: "nav", d: "", q: "¿Qué diferencia hay entre context.go y context.push?",
+    s: "go cambia de lugar (como teletransportarse). push pone una pantalla encima y luego puedes volver con «atrás».",
+    a: "context.go(ruta) reemplaza la ubicación: se usa para ir a otra pestaña o, desde Inicio, a /mascotas/nueva. context.push(ruta) apila la pantalla y devuelve un Future que termina al volver: el detalle hace await context.push('/mascotas/$id/editar') y luego recarga en silencio.",
+    k: "En Kotlin: navController.navigate(ruta) ≈ context.push; popBackStack() ≈ context.pop(); navigate con popUpTo / launchSingleTop ≈ context.go.",
+    f: "inicio_screen.dart · detalle_mascota_screen.dart · mascotas_screen.dart" },
+  { n: 45, b: "nav", d: "", q: "¿Cuándo se muestra la barra lateral en lugar de la barra inferior?",
+    s: "Si la pantalla es ancha (teléfono girado o tablet), la barra va al costado. Si es angosta, va abajo.",
+    a: "NavegacionPrincipal mide MediaQuery.sizeOf(context).width: con 600 o más usa NavigationRail a la izquierda; si no, NavigationBar abajo. El detalle de mascota también usa dos columnas desde 800 de ancho, y la foto se limita a un tercio del alto en horizontal.",
+    k: "En Kotlin: WindowSizeClass; si widthSizeClass != Compact se mostraba NavigationRail y, si no, NavigationBar. En Flutter: MediaQuery.sizeOf(context).width >= 600, el mismo límite de Compact.",
+    f: "core/widgets/navegacion_principal.dart · detalle_mascota_screen.dart" },
+  { n: 46, b: "test", d: "", q: "¿Qué pruebas tiene el proyecto y cómo se hacen sin Supabase?",
+    s: "108 pruebas automáticas. En lugar de Supabase se usan repositorios «de mentira» que responden lo que queramos.",
+    a: "Con flutter_test y mocktail: class _Repo extends Mock implements MascotaRepository, y when(() => repo.obtenerMascotas()).thenAnswer((_) async => [...]). Se prueban SesionViewModel, redirigir, SignIn y SignUp, GuardarMascotaUseCase, MascotasViewModel, DetalleMascotaViewModel, CuidadoFormViewModel, AjustesViewModel, InicioViewModel, los repositorios y el formato. Persona A además prueba desbordes con letra al 200 % y accesibilidad (meetsGuideline).",
+    k: "En Kotlin había pruebas JUnit de GuardarMascotaUseCase y de las rutas (PetCareRouteTest). En Flutter: flutter_test + mocktail, que cumple el papel de MockK; when(…).thenAnswer(…) ≈ coEvery { … } returns ….",
+    f: "test/ (16 archivos)" },
+  { n: 47, b: "test", d: "", q: "¿Qué revisa GitHub automáticamente en cada PR?",
+    s: "Cada vez que alguien abre un PR, GitHub prueba la app solo: si algo falla, aparece una ✗ roja antes de fusionar.",
+    a: "El flujo .github/workflows/verificar.yml corre en cada PR hacia main y en cada push a main: instala Flutter, ejecuta flutter pub get, flutter analyze --no-fatal-infos y flutter test. Además GitGuardian revisa que no se suban secretos. Los PR se fusionan con «Create a merge commit» para conservar la autoría de cada integrante.",
+    k: "En Kotlin: ./gradlew lint y ./gradlew test ≈ flutter analyze y flutter test. En el proyecto Kotlin no había verificación automática en GitHub.",
+    f: ".github/workflows/verificar.yml" },
+  { n: 1, b: "base", d: "", q: "¿Qué es un widget y qué es el árbol de widgets?",
+    s: "En Flutter todo es un widget: un texto, un botón, un margen y hasta la pantalla entera. Se arman unos dentro de otros, como cajas dentro de cajas.",
+    a: "Un widget es una descripción de una parte de la interfaz. Se anidan formando un árbol: MaterialApp.router → Scaffold → AppBar, ListView, FloatingActionButton… Cuando algo cambia, Flutter vuelve a llamar a build() y compara el árbol nuevo con el anterior para redibujar solo lo necesario. En PetCare, MascotasScreen.build devuelve un Scaffold con la barra «Mis mascotas», la lista y el botón «Agregar».",
+    k: "En Kotlin la interfaz eran funciones @Composable de Jetpack Compose. Widget ≈ composable, y volver a llamar a build() ≈ recomposición.",
+    f: "mascotas_screen.dart · app.dart" },
+  { n: 2, b: "base", d: "", q: "¿StatelessWidget o StatefulWidget? ¿Cuándo usa cada uno PetCare?",
+    s: "Stateless: solo muestra lo que recibe. Stateful: tiene memoria propia mientras está en pantalla, como lo que vas escribiendo. Los datos importantes van en el ViewModel.",
+    a: "Las pantallas que solo leen su ViewModel son StatelessWidget: MascotasScreen, DetalleMascotaScreen, AjustesScreen, InicioScreen. Las que guardan cosas propias de la interfaz son StatefulWidget: MascotaFormScreen y CuidadoFormScreen (los TextEditingController, la foto elegida, si hay cambios) y LoginView. setState(() { … }) le avisa a ese widget que se redibuje. El estado de negocio (cargando, datos, errores) no va en setState: vive en el ViewModel.",
+    k: "En Kotlin, hasta el texto de cada campo vivía en el ViewModel (actualizarNombre → _uiState.value = _uiState.value.copy(…)), y las Screen no tenían estado propio. En Flutter, lo que se escribe va en TextEditingController dentro de un StatefulWidget; setState(…) ≈ asignar a un remember { mutableStateOf(…) }.",
+    f: "mascota_form_screen.dart · cuidado_form_screen.dart · login_view.dart · mascotas_screen.dart" },
+  { n: 3, b: "base", d: "", q: "¿Qué es el BuildContext y para qué lo usamos?",
+    s: "Es la «dirección» del widget dentro del árbol. Con ella se pide lo que está más arriba: el ViewModel, el tema, el router o el lugar para mostrar un aviso.",
+    a: "build(BuildContext context) recibe la posición del widget en el árbol. context.watch / read buscan hacia arriba un Provider; Theme.of(context) da el tema; ScaffoldMessenger.of(context) muestra un SnackBar; context.push / go usan el GoRouter. Después de un await hay que revisar context.mounted (o mounted dentro de un State), porque la pantalla pudo cerrarse mientras se esperaba.",
+    k: "En Kotlin no hay un equivalente directo. Lo más parecido es LocalContext.current; el ViewModel se pedía con hiltViewModel() y el NavController se pasaba como parámetro. context.mounted no hacía falta: un LaunchedEffect se cancela solo cuando la pantalla sale.",
+    f: "detalle_mascota_screen.dart · ajustes_screen.dart" },
+  { n: 4, b: "base", d: "", q: "¿Para qué sirven initState y dispose?",
+    s: "initState prepara lo que hace falta cuando aparece la pantalla. dispose limpia al cerrarla, para no dejar nada abierto.",
+    a: "En un State, initState() corre una sola vez al crearse: CuidadoFormScreen empieza a escuchar el campo de notas. dispose() corre al salir: se liberan los TextEditingController y RecargarAlVolver deja de escuchar al router. Los ChangeNotifier también tienen dispose(): SesionViewModel cancela su suscripción al Stream de la sesión. Si no se limpia, queda memoria ocupada o avisos a pantallas que ya no existen.",
+    k: "En Kotlin: LaunchedEffect y DisposableEffect { onDispose { … } } en Compose, y onCleared() en el ViewModel, que es el equivalente de dispose() en un ChangeNotifier.",
+    f: "cuidado_form_screen.dart · recargar_al_volver.dart · sesion_view_model.dart" },
+  { n: 5, b: "base", d: "", q: "¿Qué es pubspec.yaml y qué paquetes usa PetCare?",
+    s: "Es la lista de ingredientes del proyecto: el nombre, la versión y los paquetes que usa. flutter pub get los descarga.",
+    a: "Dependencias: supabase_flutter (base de datos, sesión y fotos), go_router (navegación), provider (inyección y estado), flutter_secure_storage (sesión cifrada), shared_preferences (tema y orden), image_picker (cámara y galería), http (detectar errores de red) y flutter_localizations (textos del sistema en español). Para pruebas: flutter_test y mocktail. pubspec.lock guarda las versiones exactas que se descargaron.",
+    k: "En Kotlin: app/build.gradle.kts (dependencies { implementation(libs.…) }) con las versiones en gradle/libs.versions.toml. flutter pub get ≈ Gradle Sync.",
+    f: "pubspec.yaml" }
+];
+const PREGUNTAS = [
+  { n: 6, b: "flujo", q: "Tocas «Guardar» en el formulario de mascota. ¿En qué orden viajan los datos?", o: ["Screen → Service → ViewModel → Supabase", "Screen → ViewModel → GuardarMascotaUseCase → Repository → Service → Supabase", "Screen → Repository → ViewModel → Supabase", "ViewModel → Screen → Service → Repository"], c: 1, e: "La pantalla avisa, el ViewModel organiza, el caso de uso revisa, el repositorio traduce y sube la foto, el servicio habla con Supabase." },
+  { n: 7, b: "flujo", q: "¿Cómo se entera la lista de que hay una mascota nueva?", o: ["Supabase le avisa en tiempo real", "El formulario modifica la lista directamente", "Al volver a la lista, RecargarAlVolver pide los datos otra vez", "Hay que cerrar y abrir la app"], c: 2, e: "No usamos Realtime: al volver a ver la lista, se pide de nuevo en silencio." },
+  { n: 8, b: "flujo", q: "¿Qué datos guarda el teléfono?", o: ["Todas las mascotas, por si no hay internet", "Solo la sesión (cifrada) y las preferencias", "Las fotos de las mascotas", "Nada en absoluto"], c: 1, e: "Los datos de negocio viven en Supabase. El teléfono solo guarda la sesión cifrada y el tema y el orden." },
+  { n: 9, b: "flujo", q: "¿Qué tabla es la «transaccional» que une a las otras dos?", o: ["mascotas", "tipos_cuidado", "cuidados", "auth.users"], c: 2, e: "cuidados tiene llaves foráneas a mascotas y a tipos_cuidado." },
+  { n: 10, b: "flujo", q: "¿Qué hace Mascota.fromMap?", o: ["Convierte una fila de Supabase (Map) en un objeto Mascota", "Sube la mascota a Supabase", "Dibuja la mascota en la lista", "Valida el formulario"], c: 0, e: "Traduce nombres y tipos: peso_kg → pesoKg, texto de fecha → DateTime." },
+  { n: 11, b: "ui", q: "¿Dónde se crea MascotasViewModel?", o: ["Dentro de MascotasScreen", "En la ruta /mascotas, con ChangeNotifierProvider", "En main.dart", "En MascotaRepositoryImpl"], c: 1, e: "La ruta lo crea y la pantalla lo usa con context.watch." },
+  { n: 12, b: "ui", q: "En un onPressed, ¿qué se usa para obtener el ViewModel sin suscribirse?", o: ["context.watch", "context.select", "context.read", "notifyListeners"], c: 2, e: "read: «dámelo una vez». watch se usa en build para redibujar." },
+  { n: 13, b: "ui", q: "¿Qué hace que una pantalla se vuelva a dibujar?", o: ["Un temporizador cada segundo", "Que su ViewModel llame a notifyListeners()", "Que el usuario toque la pantalla", "Que Supabase cambie una tabla"], c: 1, e: "notifyListeners avisa a quienes hicieron context.watch y Flutter los reconstruye." },
+  { n: 14, b: "ui", q: "¿Qué muestra una pantalla cuando falla la carga?", o: ["Una pantalla en blanco", "VistaError con el mensaje y «Reintentar»", "Los datos de la última vez", "Cierra la app"], c: 1, e: "ErrorCarga → VistaError, con el mensaje del Fallo y el botón «Reintentar»." },
+  { n: 15, b: "ui", q: "Escribiste un nombre en el formulario y tocas «atrás». ¿Qué pasa?", o: ["Se guarda automáticamente", "Se pierde sin aviso", "Pregunta «¿Descartar cambios?»", "No deja salir"], c: 2, e: "PopScope detecta cambios y muestra confirmarDescartar." },
+  { n: 16, b: "mvvm", q: "¿Por qué EstadoCarga es sealed?", o: ["Para guardarlo en Supabase", "Para que el switch sea exhaustivo y solo haya un estado a la vez", "Para que sea más rápido", "Porque Provider lo exige"], c: 1, e: "Como un semáforo: Cargando, Datos, Vacio o ErrorCarga, y el compilador obliga a cubrir los cuatro." },
+  { n: 17, b: "mvvm", q: "¿De qué clase heredan los ViewModels del proyecto?", o: ["StatefulWidget", "ChangeNotifier", "StreamController", "GoRouter"], c: 1, e: "ChangeNotifier permite avisar cambios con notifyListeners()." },
+  { n: 18, b: "mvvm", q: "¿Para qué sirve el contador _solicitud en DetalleMascotaViewModel?", o: ["Para contar mascotas", "Para ignorar respuestas de peticiones viejas o llegadas tras cerrar la pantalla", "Para paginar", "Para medir la velocidad"], c: 1, e: "Si llega tarde la respuesta de una petición anterior, se descarta." },
+  { n: 19, b: "mvvm", q: "¿Qué hace cargar(silencioso: true)?", o: ["Carga sin internet", "Recarga sin mostrar la ruedita si ya hay datos", "Carga sin errores", "Borra los datos"], c: 1, e: "Mantiene lo que ves mientras llega la respuesta: sin parpadeo." },
+  { n: 20, b: "mvvm", q: "¿Por qué AjustesViewModel es global?", o: ["Porque lo usa MaterialApp para el tema y las listas para el orden", "Porque es el más grande", "Porque guarda las mascotas", "Porque lo exige Supabase"], c: 0, e: "Toda la app necesita el tema y dos pantallas necesitan el orden." },
+  { n: 21, b: "mvvm", q: "Cambias a tema oscuro y falla el guardado. ¿Qué hace AjustesViewModel?", o: ["Deja el tema oscuro igual", "Vuelve al tema anterior y relanza el Fallo", "Cierra la sesión", "Reintenta para siempre"], c: 1, e: "Es optimista: cambia primero y, si no se pudo guardar, revierte." },
+  { n: 22, b: "async", q: "¿Qué hace await?", o: ["Congela la app hasta que termine", "Espera el resultado de un Future sin bloquear la interfaz", "Cancela la tarea", "Convierte un Future en Stream"], c: 1, e: "La app sigue dibujando (por ejemplo, la ruedita) mientras espera." },
+  { n: 23, b: "async", q: "¿Qué espera main() antes de runApp?", o: ["Nada", "Supabase.initialize y la lectura de preferencias, en paralelo", "Que el usuario inicie sesión", "Que cargue la lista de mascotas"], c: 1, e: "Así la sesión se restaura y el tema correcto aparece desde el primer cuadro." },
+  { n: 24, b: "async", q: "¿Qué dato del proyecto llega como Stream?", o: ["La lista de mascotas", "El catálogo de tipos", "Los cambios de sesión (cambiosDeSesion)", "Las preferencias"], c: 2, e: "Supabase avisa cuando entras o sales; los datos se piden con Future." },
+  { n: 25, b: "supa", q: "¿Qué protege que un usuario no vea las mascotas de otro?", o: ["Un if en MascotasScreen", "Las políticas RLS en Supabase", "La clave en env.json", "GoRouter"], c: 1, e: "RLS filtra en la propia base: aunque alguien llame a la API directo, solo ve lo suyo." },
+  { n: 26, b: "supa", q: "¿Qué permitía la política de cuidados original?", o: ["Borrar el catálogo", "Registrar cuidados en la mascota de otro usuario", "Ver contraseñas", "Subir fotos sin sesión"], c: 1, e: "La llave foránea no pasa por RLS; se agregó un exists que exige que la mascota sea tuya. Ahora responde 403." },
+  { n: 27, b: "supa", q: "¿Dónde se guarda la sesión?", o: ["En shared_preferences", "En flutter_secure_storage, con AlmacenSesionSeguro", "En Supabase Storage", "En env.json"], c: 1, e: "Cifrada en el teléfono. shared_preferences la dejaría en texto plano." },
+  { n: 28, b: "supa", q: "¿Cómo se muestra una foto si el bucket es privado?", o: ["Se hace público el bucket", "Con una URL firmada que vence en una hora", "Se guarda la imagen en la tabla", "Se descarga al iniciar la app"], c: 1, e: "createSignedUrl(ruta, 3600) da un enlace temporal." },
+  { n: 29, b: "supa", q: "¿Qué protege los datos si la clave pública está dentro de la app?", o: ["Que la clave está cifrada", "Las políticas RLS", "Que el APK es privado", "Nada"], c: 1, e: "La clave publishable está pensada para ir en la app; la seguridad la pone RLS." },
+  { n: 30, b: "repo", q: "¿De qué depende MascotasViewModel?", o: ["De MascotaRepositoryImpl", "Del contrato MascotaRepository", "De MascotaService", "Del SupabaseClient"], c: 1, e: "Solo conoce el contrato; así en pruebas se usa un repositorio falso." },
+  { n: 31, b: "repo", q: "¿Quién convierte un error de red en «Sin conexión a internet»?", o: ["El Service", "El RepositoryImpl, con _traducir", "La pantalla", "Supabase"], c: 1, e: "El repositorio traduce errores técnicos a un Fallo con mensaje en español." },
+  { n: 32, b: "repo", q: "Credenciales incorrectas al iniciar sesión. ¿Qué Fallo llega al ViewModel?", o: ["FalloRed", "FalloSesion con «Correo o contraseña incorrectos»", "FalloServidor", "Ninguno"], c: 1, e: "AuthException con código invalid_credentials → FalloSesion." },
+  { n: 33, b: "repo", q: "¿Cuál de estas NO es una regla de GuardarMascotaUseCase?", o: ["Nombre obligatorio", "Fecha de nacimiento no futura", "Peso mayor que cero", "La raza debe estar en una lista fija"], c: 3, e: "La raza es libre. Las reglas son nombre, especie, fecha no futura y peso > 0." },
+  { n: 34, b: "repo", q: "Al eliminar una mascota, ¿quién borra sus cuidados?", o: ["La app, uno por uno", "Postgres, por on delete cascade", "Nadie: quedan huérfanos", "El usuario a mano"], c: 1, e: "La llave foránea con cascade los borra en la base." },
+  { n: 35, b: "enc", q: "¿Qué significa el guion bajo en _estado?", o: ["Que es una constante", "Que es privado al archivo", "Que es asíncrono", "Que es global"], c: 1, e: "Solo el ViewModel lo cambia; afuera se lee con el getter estado." },
+  { n: 36, b: "enc", q: "¿Por qué la pantalla no llama al repositorio directamente?", o: ["Porque es más lento", "Porque todo pasa por el ViewModel, que tiene el repositorio privado", "Porque Supabase lo prohíbe", "Sí lo llama"], c: 1, e: "Como en un restaurante: pides al mesero, no entras a la cocina." },
+  { n: 37, b: "prov", q: "¿Con qué entrega PetCare las dependencias (cliente, servicios, repositorios) a toda la app?", o: ["Creándolas dentro de cada pantalla", "Con un MultiProvider en app.dart", "Con go_router", "Con variables globales"], c: 1, e: "MultiProvider entrega las piezas y cada una pide las anteriores con context.read." },
+  { n: 38, b: "prov", q: "¿Qué va primero en el MultiProvider?", o: ["Los ViewModels globales", "Los repositorios", "El SupabaseClient", "El router"], c: 2, e: "Cliente → servicios → repositorios → ViewModels globales." },
+  { n: 39, b: "prov", q: "¿Con qué se registra un ViewModel?", o: ["Provider", "ChangeNotifierProvider", "StreamProvider", "FutureBuilder"], c: 1, e: "ChangeNotifierProvider escucha sus cambios y llama a dispose al final." },
+  { n: 40, b: "nav", q: "¿Para qué sirve StatefulShellRoute.indexedStack?", o: ["Para las tres pestañas, que se mantienen vivas al cambiar", "Para el login", "Para las fotos", "Para la base de datos"], c: 0, e: "Cada pestaña conserva su pila y su estado al cambiar a otra." },
+  { n: 41, b: "nav", q: "Sin sesión, abres /mascotas. ¿Qué devuelve redirigir?", o: ["null", "/inicio", "/sign-in", "/mascotas"], c: 2, e: "Sin sesión y ruta no pública → /sign-in." },
+  { n: 42, b: "nav", q: "Abres /mascotas/abc. ¿Qué pasa?", o: ["La app se cierra", "Muestra PantallaNoEncontrada", "Abre la mascota 0", "Abre el formulario"], c: 1, e: "_conId usa int.tryParse: «abc» no es número." },
+  { n: 43, b: "nav", q: "¿Por qué «nueva» va antes que «:id»?", o: ["Por orden alfabético", "Porque si no, «nueva» se tomaría como un id", "Porque lo exige Supabase", "No importa el orden"], c: 1, e: "go_router prueba las rutas en orden." },
+  { n: 44, b: "nav", q: "¿Cuál permite esperar a que el usuario vuelva de la pantalla?", o: ["context.go", "context.push", "context.read", "redirect"], c: 1, e: "push devuelve un Future que termina al hacer pop." },
+  { n: 45, b: "nav", q: "Giras el teléfono (ancho ≥ 600). ¿Qué barra aparece?", o: ["Ninguna", "NavigationBar abajo", "NavigationRail al costado", "Un menú lateral oculto"], c: 2, e: "NavegacionPrincipal cambia a riel lateral en pantallas anchas." },
+  { n: 46, b: "test", q: "¿Cómo se prueba un ViewModel sin conectarse a Supabase?", o: ["No se puede", "Con un repositorio falso de mocktail", "Con una base local", "Desactivando el internet"], c: 1, e: "Mock implements MascotaRepository y when(...).thenAnswer(...)." },
+  { n: 47, b: "test", q: "¿Qué hace GitHub Actions en cada PR?", o: ["Fusiona solo", "Corre flutter analyze y flutter test", "Publica la app", "Borra la rama"], c: 1, e: "Si algo falla, el PR muestra una ✗ roja antes de fusionar." },
+  { n: 1, b: "base", q: "En Flutter, ¿qué es un widget?", o: ["Solo los botones", "Cualquier parte de la interfaz: texto, botón, margen o pantalla entera", "Una tabla de Supabase", "Un archivo de configuración"], c: 1, e: "Todo es un widget, y se anidan formando un árbol." },
+  { n: 2, b: "base", q: "¿Por qué MascotaFormScreen es un StatefulWidget?", o: ["Porque carga datos de Supabase", "Porque guarda cosas propias de la interfaz, como los TextEditingController y la foto elegida", "Porque es la pantalla principal", "Porque Provider lo exige"], c: 1, e: "Lo que se escribe en los campos es estado de la interfaz. El estado de negocio va en el ViewModel." },
+  { n: 3, b: "base", q: "Después de un await en una pantalla, ¿qué hay que revisar antes de usar el context?", o: ["Que haya internet", "context.mounted: que la pantalla siga abierta", "Que el tema sea claro", "Nada"], c: 1, e: "La pantalla pudo cerrarse mientras se esperaba; usar su context daría error." },
+  { n: 4, b: "base", q: "¿Qué se hace en dispose()?", o: ["Cargar los datos", "Liberar lo que se abrió: controladores de texto y suscripciones", "Dibujar la pantalla", "Guardar en Supabase"], c: 1, e: "Al cerrar la pantalla se limpia todo para no dejar memoria ocupada ni avisos huérfanos." },
+  { n: 5, b: "base", q: "¿Qué paquete guarda la sesión cifrada?", o: ["shared_preferences", "flutter_secure_storage", "image_picker", "go_router"], c: 1, e: "shared_preferences solo guarda tema y orden; la sesión va cifrada en flutter_secure_storage." },
+  { n: 48, b: "comp", q: "En Kotlin, la Route hacía viewModel.uiState.collectAsStateWithLifecycle(). ¿Qué cumple ese papel en Flutter?", o: ["context.read<T>()", "context.watch<T>()", "setState", "Navigator.push"], c: 1, e: "watch se suscribe y redibuja con cada notifyListeners(), como collectAsStateWithLifecycle con cada emisión." },
+  { n: 49, b: "comp", q: "¿Qué reemplaza a hiltViewModel() en PetCare Flutter?", o: ["ChangeNotifierProvider(create: …) en la ruta de go_router", "Un singleton global", "StatefulWidget", "GetIt"], c: 0, e: "La ruta crea el ViewModel y lo entrega a la pantalla." },
+  { n: 50, b: "comp", q: "Una función suspend fun de Kotlin equivale en Dart a…", o: ["Un Stream", "Una función async que devuelve Future", "Un ChangeNotifier", "Un Isolate"], c: 1, e: "Future + async/await: esperar sin bloquear la interfaz." },
+  { n: 51, b: "comp", q: "¿Qué equivale en Flutter a un composable con remember { mutableStateOf(…) }?", o: ["StatelessWidget", "Un StatefulWidget que cambia su estado con setState", "Un Provider", "Un GoRoute"], c: 1, e: "Estado local de la interfaz que se redibuja al cambiar." },
+  { n: 52, b: "comp", q: "En Kotlin, la lista se actualizaba sola gracias al Flow de Room. ¿Por qué en Flutter no?", o: ["Porque Flutter no tiene listas", "Porque Supabase, sin Realtime, no avisa los cambios: se vuelve a pedir al volver a la pantalla", "Porque Provider no lo permite", "Sí se actualiza sola"], c: 1, e: "Por eso existe RecargarAlVolver con cargar(silencioso: true)." },
+  { n: 53, b: "comp", q: "El módulo de Hilt con @Provides y @Singleton equivale en Flutter a…", o: ["El MultiProvider de app.dart", "pubspec.yaml", "main.dart", "Un Stream"], c: 0, e: "MultiProvider registra el cliente, los servicios y los repositorios para toda la app." },
+  { n: 54, b: "comp", q: "NavHost con composable<PetCareRoute.X> { } equivale a…", o: ["GoRouter con GoRoute(path: …)", "MaterialApp sin router", "Un Drawer", "Provider"], c: 0, e: "go_router define las rutas y sus pantallas." },
+  { n: 55, b: "comp", q: "savedStateHandle.toRoute<…>().mascotaId equivale en Flutter a…", o: ["context.read", "state.pathParameters['id'] convertido con int.tryParse en _conId", "Un argumento de main()", "shared_preferences"], c: 1, e: "En go_router el id llega como texto y hay que convertirlo." },
+  { n: 56, b: "comp", q: "¿Qué reemplaza a DataStore Preferences para el tema y el orden?", o: ["flutter_secure_storage", "Supabase", "shared_preferences", "Room"], c: 2, e: "Ajustes pequeños de tipo clave-valor; la sesión va aparte, cifrada." },
+  { n: 57, b: "comp", q: "El onCleared() de un ViewModel de Android equivale a…", o: ["build()", "initState()", "dispose() del ChangeNotifier", "notifyListeners()"], c: 2, e: "Provider llama a dispose() cuando la pantalla sale." },
+  { n: 58, b: "comp", q: "WindowSizeClass (widthSizeClass != Compact) equivale en Flutter a…", o: ["MediaQuery.sizeOf(context).width >= 600", "Theme.of(context)", "LayoutBuilder siempre", "No existe"], c: 0, e: "NavegacionPrincipal usa ese ancho para cambiar a NavigationRail." },
+  { n: 59, b: "comp", q: "En Kotlin, viewModelScope cancelaba las tareas al salir. ¿Qué se hace en Flutter?", o: ["Nada, Future se cancela solo", "Revisar mounted / _cerrado / _solicitud antes de notificar", "Usar Isolates", "Cerrar la app"], c: 1, e: "Un Future no se cancela: se ignora su resultado si la pantalla ya cerró." }
+];
+
+TARJETAS.sort((x, y) => x.n - y.n);
+PREGUNTAS.sort((x, y) => x.n - y.n);
+
+/* Rota las opciones de cada pregunta para que la correcta no quede siempre
+   en la misma letra. Es fijo (no aleatorio): la misma pregunta siempre se ve igual. */
+PREGUNTAS.forEach((p) => {
+  const k = (p.n * 7 + 1) % 4;
+  p.o = p.o.slice(k).concat(p.o.slice(0, k));
+  p.c = (p.c - k + 4) % 4;
+});
+
+/* ===================== Colores e íconos por capa ===================== */
+const CAPAS = {
+  pantalla: { suave: "#3A1F31", claro: "#FBE6F1", borde: "#A65A87" },
+  vm: { suave: "#2A2147", claro: "#ECE6FB", borde: "#7F68C4" },
+  uc: { suave: "#17342E", claro: "#DDF2EC", borde: "#4C9D8B" },
+  repo: { suave: "#1D3320", claro: "#E3F3E2", borde: "#5F9E5A" },
+  servicio: { suave: "#3A3012", claro: "#FBF1D3", borde: "#A68A2C" },
+  supabase: { suave: "#3A1E1E", claro: "#FBE4E4", borde: "#B05A5A" },
+  tablas: { suave: "#1B2E4A", claro: "#E3EEFB", borde: "#4A78B5" },
+  provider: { suave: "#3A2315", claro: "#FBEADF", borde: "#B5703F" },
+  nav: { suave: "#17342E", claro: "#DDF2EC", borde: "#4C9D8B" },
+  otra: { suave: "#1B2E4A", claro: "#E3EEFB", borde: "#4A78B5" }
+};
+const ICONOS = {
+  pantalla: '<rect x="16" y="6" width="32" height="52" rx="7" fill="#fff" stroke="#4A8FE3" stroke-width="3"/><path d="M23 18h18M23 26h18M23 34h12" stroke="#E07BB5" stroke-width="3" stroke-linecap="round"/><path d="M28 50h8" stroke="#4A8FE3" stroke-width="3" stroke-linecap="round"/>',
+  enchufe: '<rect x="16" y="22" width="32" height="20" rx="6" fill="#fff" stroke="#4A8FE3" stroke-width="3"/><path d="M25 10v12M39 10v12M32 42v14" stroke="#4A8FE3" stroke-width="3" stroke-linecap="round"/>',
+  vm: '<rect x="16" y="6" width="28" height="48" rx="6" fill="#DCEBFB" stroke="#4A8FE3" stroke-width="3"/><path d="M26 48h8" stroke="#4A8FE3" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="40" r="7" fill="#F6D2EC" stroke="#9B4C8E" stroke-width="3"/><path d="M50 26l4-4M53 33h5M46 22l1-5" stroke="#E0A21B" stroke-width="3" stroke-linecap="round"/>',
+  ojo: '<path d="M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z" fill="#fff" stroke="#6B4FC2" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="8" fill="#6B4FC2"/>',
+  uc: '<path d="M32 6l20 8v14c0 14-9 24-20 30C21 52 12 42 12 28V14z" fill="#BFEBDF" stroke="#1F8A73" stroke-width="3" stroke-linejoin="round"/><path d="M23 32l7 7 12-14" fill="none" stroke="#1F8A73" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  repo: '<rect x="6" y="12" width="26" height="32" rx="5" fill="#BFD9F6" stroke="#4A8FE3" stroke-width="3"/><rect x="14" y="20" width="26" height="32" rx="5" fill="#FFE59A" stroke="#D9A21B" stroke-width="3"/><path d="M20 30h14M20 37h14M20 44h10" stroke="#D9A21B" stroke-width="3" stroke-linecap="round"/><path d="M45 24h13l-4-4M58 36H45l4 4" fill="none" stroke="#9AA7BA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  servicio: '<path d="M12 6h24l10 10v38a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#EAF2FC" stroke="#4A8FE3" stroke-width="3"/><path d="M16 22h20M16 30h18M16 38h12" stroke="#5B8FD6" stroke-width="3" stroke-linecap="round"/><circle cx="46" cy="46" r="9" fill="#7A6BD6" stroke="#5546B8" stroke-width="3"/><circle cx="46" cy="46" r="3" fill="#fff"/>',
+  supabase: '<ellipse cx="28" cy="14" rx="20" ry="7" fill="#BFD9F6" stroke="#4A8FE3" stroke-width="3"/><path d="M8 14v34c0 4 9 7 20 7s20-3 20-7V14" fill="#8DB8EA" stroke="#4A8FE3" stroke-width="3"/><path d="M8 26c0 4 9 7 20 7s20-3 20-7M8 37c0 4 9 7 20 7s20-3 20-7" fill="none" stroke="#4A8FE3" stroke-width="3"/><circle cx="48" cy="46" r="11" fill="#FDE4E4" stroke="#E26D6D" stroke-width="2"/><circle cx="48" cy="49" r="3.5" fill="#E26D6D"/><circle cx="43.5" cy="43" r="1.8" fill="#E26D6D"/><circle cx="48" cy="41" r="1.8" fill="#E26D6D"/><circle cx="52.5" cy="43" r="1.8" fill="#E26D6D"/>',
+  tablas: '<path d="M12 6h24l10 10v38a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z" fill="#fff" stroke="#4A8FE3" stroke-width="3"/><circle cx="26" cy="22" r="7" fill="#E9B98A" stroke="#9A5B2E" stroke-width="2"/><path d="M15 36h22" stroke="#5B8FD6" stroke-width="3" stroke-linecap="round"/><path d="M15 43h18" stroke="#4DB38A" stroke-width="3" stroke-linecap="round"/><path d="M15 50h12" stroke="#E0A21B" stroke-width="3" stroke-linecap="round"/>',
+  provider: '<rect x="14" y="20" width="36" height="24" rx="7" fill="#FFD3B0" stroke="#C26A2B" stroke-width="3"/><path d="M24 8v12M40 8v12M32 44v12" stroke="#C26A2B" stroke-width="3" stroke-linecap="round"/><path d="M34 25l-6 8h7l-5 7" fill="none" stroke="#C26A2B" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  letrero: '<path d="M32 6v52" stroke="#9AA7BA" stroke-width="3" stroke-linecap="round"/><path d="M14 14h28l8 7-8 7H14z" fill="#BFD9F6" stroke="#4A8FE3" stroke-width="3" stroke-linejoin="round"/><path d="M50 32H22l-8 7 8 7h28z" fill="#FFE59A" stroke="#D9A21B" stroke-width="3" stroke-linejoin="round"/>',
+  mapa: '<path d="M6 14l16-6 20 8 16-6v40l-16 6-20-8-16 6z" fill="#fff" stroke="#1F8A73" stroke-width="3" stroke-linejoin="round"/><path d="M22 8v40M42 16v40" stroke="#1F8A73" stroke-width="3"/><circle cx="32" cy="30" r="4" fill="#E26D6D"/>',
+  sobre: '<rect x="8" y="16" width="48" height="34" rx="5" fill="#fff" stroke="#6B4FC2" stroke-width="3"/><path d="M8 20l24 16 24-16" fill="none" stroke="#6B4FC2" stroke-width="3" stroke-linejoin="round"/>',
+  candado: '<rect x="14" y="28" width="36" height="28" rx="6" fill="#FFE59A" stroke="#D9A21B" stroke-width="3"/><path d="M22 28v-8a10 10 0 0 1 20 0v8" fill="none" stroke="#D9A21B" stroke-width="3"/><circle cx="32" cy="42" r="4" fill="#D9A21B"/>'
+};
+const ROCKY = '<svg width="SIZE" height="SIZE" viewBox="0 0 120 120" role="img" aria-label="Rocky, el perrito de PetCare"><path d="M30 78c0 18 13 28 30 28s30-10 30-28" fill="#FFF7EE" stroke="#6B3A18" stroke-width="3"/><path d="M26 30c-12 4-16 22-10 34 4 7 12 4 14-4" fill="#9A5B2E" stroke="#6B3A18" stroke-width="3"/><path d="M94 30c12 4 16 22 10 34-4 7-12 4-14-4" fill="#9A5B2E" stroke="#6B3A18" stroke-width="3"/><circle cx="60" cy="50" r="32" fill="#C98A55" stroke="#6B3A18" stroke-width="3"/><path d="M60 22c-6 10-6 22 0 30 6-8 6-20 0-30z" fill="#FFF7EE"/><ellipse cx="60" cy="64" rx="18" ry="14" fill="#FFF7EE"/><circle cx="47" cy="48" r="4" fill="#2A1A10"/><circle cx="73" cy="48" r="4" fill="#2A1A10"/><ellipse cx="60" cy="58" rx="6" ry="4.5" fill="#2A1A10"/><path d="M54 66c3 3 9 3 12 0" stroke="#2A1A10" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M57 68h6v6a3 3 0 0 1-6 0z" fill="#F07A8A"/><path d="M38 82c14 7 30 7 44 0" stroke="#2F6FC0" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="60" cy="91" r="5" fill="#F2C230" stroke="#C8971A" stroke-width="2"/></svg>';
+const icono = (nombre, tam) => '<svg width="' + tam + '" height="' + tam + '" viewBox="0 0 64 64" aria-hidden="true">' + ICONOS[nombre] + '</svg>';
+const rocky = (tam) => ROCKY.replace(/SIZE/g, tam);
+const flechaAbajo = '<svg width="20" height="36" viewBox="0 0 20 36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v28M3 23l7 9 7-9"/></svg>';
+const flechaDerecha = '<svg width="36" height="20" viewBox="0 0 36 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h28M23 3l9 7-9 7"/></svg>';
+
+const DIAGRAMAS = [
+  {
+    id: "Escritura", titulo: "Guardar a Rocky, paso a paso", sub: "Qué pasa cuando tocas «Guardar» en el formulario", preguntas: [6, 31, 33],
+    pasos: [
+      { capa: "pantalla", ic: "pantalla", t: "MascotaFormScreen", s: "Tocas «Guardar»", nota: "La pantalla arma la mascota con lo que escribiste y se la pasa al ViewModel. No sabe guardar nada.", cod: "_guardar() → vm.guardar(mascota, fotoNueva: foto)" },
+      { capa: "vm", ic: "vm", t: "MascotaFormViewModel", s: "Organiza el trabajo", nota: "Revisa los campos, marca «Guardando…» y espera la respuesta sin congelar la app.", cod: "guardando = true; notifyListeners(); await _guardar.guardar(…)" },
+      { capa: "uc", ic: "uc", t: "GuardarMascotaUseCase", s: "Revisa los datos", nota: "¿Tiene nombre y especie? ¿La fecha no es futura? ¿El peso es mayor que cero?", cod: "validar(mascota) → repositorio.guardar(…)" },
+      { capa: "repo", ic: "repo", t: "MascotaRepositoryImpl", s: "Sube la foto y traduce", nota: "Si hay foto, la sube primero. Convierte la mascota en un mapa y, si algo falla, lo traduce a un Fallo en español.", cod: "subirFoto → mascota.toMap() → _traducir" },
+      { capa: "servicio", ic: "servicio", t: "MascotaService", s: "Habla con Supabase", nota: "Sin id: inserta. Con id: actualiza. Pide de vuelta la fila guardada.", cod: "from('mascotas').insert(datos).select().single()" },
+      { capa: "supabase", ic: "supabase", t: "Supabase", s: "Guarda a Rocky", nota: "RLS revisa que la fila sea tuya y la guarda. La pantalla muestra «Mascota registrada» y vuelve atrás.", cod: "tabla mascotas · bucket fotos-mascotas/<usuario>/" }
+    ]
+  },
+  {
+    id: "Lectura", titulo: "La lista al volver", sub: "Cómo aparece Rocky en la lista sin que Supabase avise", preguntas: [7, 13, 19],
+    pasos: [
+      { capa: "pantalla", ic: "pantalla", t: "Vuelves a la lista", s: "El formulario hace pop", nota: "La pestaña Mascotas seguía viva por detrás (indexedStack), con la lista vieja.", cod: "context.pop()" },
+      { capa: "nav", ic: "ojo", t: "RecargarAlVolver", s: "Nota que /mascotas se ve", nota: "Escucha al router. Cuando su ruta vuelve a ser la visible, avisa.", cod: "GoRouterDelegate.addListener(_alNavegar)" },
+      { capa: "vm", ic: "vm", t: "MascotasViewModel", s: "Pide la lista otra vez", nota: "Recarga en silencio: no quita la lista actual ni muestra la ruedita.", cod: "cargar(silencioso: true)" },
+      { capa: "repo", ic: "repo", t: "MascotaRepositoryImpl", s: "Trae y traduce", nota: "Le pide las filas al servicio y convierte cada una en una Mascota.", cod: "(await _servicio.listar()).map(Mascota.fromMap)" },
+      { capa: "vm", ic: "ojo", t: "estado = Datos(mascotas)", s: "La nueva «foto»", nota: "El ViewModel cambia su estado y avisa a quien lo esté mirando.", cod: "notifyListeners()" },
+      { capa: "pantalla", ic: "pantalla", t: "MascotasScreen", s: "¡Rocky aparece!", nota: "Se redibuja con la lista nueva, ordenada según Ajustes y filtrada por la búsqueda.", cod: "context.watch → vm.visibles(orden)" }
+    ]
+  },
+  {
+    id: "Sesion", titulo: "Iniciar sesión", sub: "Nadie navega a mano: el router decide a dónde ir", preguntas: [24, 27, 32, 41],
+    pasos: [
+      { capa: "pantalla", ic: "pantalla", t: "SignInScreen", s: "Escribes correo y contraseña", nota: "El ViewModel revisa el formato del correo y que la contraseña tenga al menos 6 caracteres.", cod: "SignInViewModel.iniciarSesion(correo, contrasena)" },
+      { capa: "repo", ic: "repo", t: "AuthRepositoryImpl", s: "Traduce los errores", nota: "Si la contraseña está mal, lanza FalloSesion: «Correo o contraseña incorrectos».", cod: "_traducir(() => _servicio.iniciarSesion(…))" },
+      { capa: "supabase", ic: "supabase", t: "Supabase Auth", s: "Entrega la sesión", nota: "La sesión se guarda cifrada en el teléfono con AlmacenSesionSeguro.", cod: "signInWithPassword → flutter_secure_storage" },
+      { capa: "vm", ic: "ojo", t: "SesionViewModel", s: "Se entera del cambio", nota: "Escucha el Stream de la sesión y avisa que ahora hay usuario.", cod: "cambiosDeSesion.listen → notifyListeners()" },
+      { capa: "nav", ic: "mapa", t: "GoRouter", s: "Vuelve a decidir", nota: "Como escucha a SesionViewModel (refreshListenable), vuelve a ejecutar el redirect.", cod: "redirigir(haySesion: …, ruta: …)" }
+    ],
+    decision: { t: "¿Hay sesión?", nota: "Sin sesión, las rutas protegidas llevan a /sign-in. Con sesión, /sign-in y /sign-up llevan a /inicio.", cod: "rutasPublicas = {'/sign-in', '/sign-up'}" },
+    ramas: [
+      { sino: "no", capa: "supabase", t: "/sign-in", s: "se queda en iniciar sesión" },
+      { sino: "sí", capa: "repo", t: "/inicio", s: "entra a la app" }
+    ]
+  },
+  {
+    id: "Provider", titulo: "Provider entrega las piezas", sub: "Como una fábrica que arma todo y lo reparte", preguntas: [11, 20, 37, 38, 39],
+    pasos: [
+      { capa: "provider", ic: "provider", t: "main.dart", s: "Prepara lo básico", nota: "Conecta con Supabase (con la sesión cifrada) y lee los ajustes antes de mostrar nada.", cod: "Supabase.initialize(…) + preferencias.leer()" },
+      { capa: "supabase", ic: "supabase", t: "SupabaseClient", s: "Primera pieza", nota: "Un solo cliente para toda la app.", cod: "Provider<SupabaseClient>.value" },
+      { capa: "servicio", ic: "servicio", t: "Servicios", s: "Usan el cliente", nota: "AuthService, MascotaService, CuidadoService, TipoCuidadoService.", cod: "MascotaService(context.read<SupabaseClient>())" },
+      { capa: "repo", ic: "repo", t: "Repositorios", s: "Registrados por su contrato", nota: "Todos piden MascotaRepository, no MascotaRepositoryImpl.", cod: "Provider<MascotaRepository>(create: …Impl(…))" },
+      { capa: "vm", ic: "vm", t: "ViewModels globales", s: "Sesión y Ajustes", nota: "Los necesita toda la app: el router y el tema.", cod: "ChangeNotifierProvider<SesionViewModel> · <AjustesViewModel>" },
+      { capa: "pantalla", ic: "enchufe", t: "Cada ruta", s: "Crea el ViewModel de su pantalla", nota: "Al salir de la pantalla, Provider lo destruye (dispose).", cod: "ChangeNotifierProvider(create: … ..cargar())" }
+    ]
+  },
+  {
+    id: "Navegacion", titulo: "Abrir el detalle de Rocky", sub: "Rutas que llevan datos, como el id", preguntas: [40, 42, 43, 44],
+    pasos: [
+      { capa: "nav", ic: "letrero", t: "Tocas a Rocky en la lista", s: "la app pide ir a su detalle", nota: "El id viaja dentro de la dirección.", cod: "context.push('/mascotas/9')" },
+      { capa: "nav", ic: "mapa", t: "GoRouter", s: "Busca la ruta", nota: "Prueba las rutas en orden: «nueva» primero, después «:id».", cod: "GoRoute(path: ':id', …)" },
+      { capa: "vm", ic: "sobre", t: "_conId", s: "Abre el «sobre» de la ruta", nota: "Convierte el texto «9» en el número 9.", cod: "int.tryParse(state.pathParameters['id'])" }
+    ],
+    decision: { t: "¿Es un número?", nota: "Si no se puede convertir, no hay mascota que mostrar.", cod: "if (id == null) return PantallaNoEncontrada(…)" },
+    ramas: [
+      { sino: "no", capa: "supabase", t: "Mascota no encontrada", s: "botón «Ir a Mis mascotas»" },
+      { sino: "sí", capa: "otra", t: "Detalle de Rocky", s: "DetalleMascotaViewModel(9, …)..cargar()" }
+    ]
+  }
+];
+
+/* ===================== Utilidades ===================== */
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs, ...hijos) => {
+  const n = document.createElement(tag);
+  for (const k in attrs || {}) {
+    if (k === "class") n.className = attrs[k];
+    else if (k === "html") n.innerHTML = attrs[k];
+    else if (k === "style") n.setAttribute("style", attrs[k]);
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), attrs[k]);
+    else n.setAttribute(k, attrs[k]);
+  }
+  hijos.flat().forEach((h) => { if (h !== null && h !== undefined && h !== "") n.append(h instanceof Node ? h : document.createTextNode(String(h))); });
+  return n;
+};
+const svg = (html) => { const s = document.createElement("span"); s.style.display = "inline-flex"; s.innerHTML = html; return s; };
+const esOscuro = () => document.documentElement.getAttribute("data-theme") === "dark";
+const colores = (c) => "--suave:" + (esOscuro() ? c.suave : c.claro) + ";--borde:" + c.borde;
+const bloques = {};
+BLOQUES.forEach((b) => { bloques[b.id] = { nombre: b.nombre, suave: b.fondo, claro: b.claro, borde: b.borde }; });
+$("rocky-cabecera").innerHTML = rocky(64);
+
+/* ===================== Movimiento ===================== */
+const quieto = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Anima con Web Animations; si el sistema pide menos movimiento, no hace nada y termina al instante.
+const animar = (nodo, cuadros, opciones) => {
+  if (!nodo || quieto() || !nodo.animate) return Promise.resolve();
+  return nodo.animate(cuadros, opciones).finished.catch(() => {});
+};
+const COLORES_FIESTA = ["#2F6FC0", "#7F68C4", "#F2A070", "#F5C84C", "#7DB4F2", "#4FB286"];
+const HUELLA = '<svg viewBox="0 0 64 64" width="14" height="14"><ellipse cx="32" cy="42" rx="13" ry="11" fill="currentColor"/><circle cx="16" cy="28" r="6" fill="currentColor"/><circle cx="25" cy="16" r="6" fill="currentColor"/><circle cx="39" cy="16" r="6" fill="currentColor"/><circle cx="48" cy="28" r="6" fill="currentColor"/></svg>';
+// Lluvia de confeti y huellitas desde un punto de la pantalla.
+function fiesta(x, y, cantidad) {
+  if (quieto()) return;
+  for (let i = 0; i < cantidad; i++) {
+    const huella = i % 4 === 0;
+    const p = el("span", { class: "particula" + (huella ? " huella" : ""), "aria-hidden": "true" });
+    const color = COLORES_FIESTA[i % COLORES_FIESTA.length];
+    if (huella) { p.innerHTML = HUELLA; p.style.color = color; } else p.style.background = color;
+    document.body.append(p);
+    const ang = Math.random() * Math.PI * 2;
+    const dist = 70 + Math.random() * 130;
+    const dx = Math.cos(ang) * dist;
+    const dy = Math.sin(ang) * dist - 60;
+    const giro = (Math.random() - .5) * 720;
+    p.animate([
+      { transform: "translate(" + x + "px," + y + "px) scale(.4) rotate(0deg)", opacity: 1 },
+      { transform: "translate(" + (x + dx) + "px," + (y + dy) + "px) scale(1) rotate(" + giro / 2 + "deg)", opacity: 1, offset: .55 },
+      { transform: "translate(" + (x + dx * 1.15) + "px," + (y + dy + 140) + "px) scale(.8) rotate(" + giro + "deg)", opacity: 0 }
+    ], { duration: 1100 + Math.random() * 500, easing: "cubic-bezier(.2,.7,.3,1)" }).finished.then(() => p.remove(), () => p.remove());
+  }
+}
+const centro = (nodo) => { const r = nodo.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+$("rocky-cabecera").addEventListener("click", () => {
+  animar($("rocky-cabecera"), [{ transform: "rotate(0)" }, { transform: "rotate(-14deg) scale(1.1)" }, { transform: "rotate(12deg) scale(1.1)" }, { transform: "rotate(-8deg)" }, { transform: "rotate(0)" }], { duration: 700, easing: "ease-in-out" });
+  fiesta(...centro($("rocky-cabecera")), 10);
+});
+
+// Pastilla deslizante detrás de la pestaña elegida.
+const indicador = el("span", { class: "indicador", "aria-hidden": "true" });
+document.querySelector(".pestanas").prepend(indicador);
+function moverIndicador() {
+  const activa = document.querySelector('.pestanas [aria-selected="true"]');
+  if (!activa) return;
+  indicador.style.width = activa.offsetWidth + "px";
+  indicador.style.height = activa.offsetHeight + "px";
+  indicador.style.transform = "translate(" + activa.offsetLeft + "px," + activa.offsetTop + "px)";
+}
+window.addEventListener("resize", moverIndicador);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(moverIndicador);
+
+// Aparición en orden de los pasos de cada dibujo al llegar a ellos.
+const observador = "IntersectionObserver" in window ? new IntersectionObserver((entradas) => {
+  entradas.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("visible"); observador.unobserve(e.target); } });
+}, { rootMargin: "0px 0px -8% 0px", threshold: .12 }) : null;
+function prepararRevelado(raiz) {
+  if (!observador || quieto()) return;
+  raiz.querySelectorAll(".diagrama").forEach((art) => {
+    const piezas = art.querySelectorAll(":scope > h2, :scope > .sub, .paso, .flecha, .fila-eq, .capa, .capas .entre, .entity, .aviso, .banner, .rocky, .telefono, .solo-pasan, .rama");
+    piezas.forEach((p, i) => {
+      p.classList.add("revelar");
+      p.style.setProperty("--retraso", Math.min(i % 8, 7) * 70 + "ms");
+      observador.observe(p);
+    });
+  });
+}
+
+/* ===================== Pestañas ===================== */
+const TABS = ["tarjetas", "diagramas", "cuestionario"];
+const TEXTOS = {
+  tarjetas: ["Repasa PetCare", TARJETAS.length + " tarjetas · toca una para darle la vuelta"],
+  diagramas: ["Dibujos de cómo funciona", "Cada capa tiene su color, igual en todo el material"],
+  cuestionario: ["¡A practicar!", PREGUNTAS.length + " preguntas · mira al instante si acertaste"]
+};
+function mostrarTab(nombre, enfocar) {
+  const cambia = $("sec-" + nombre).hidden;
+  TABS.forEach((t) => {
+    const activo = t === nombre;
+    $("tab-" + t).setAttribute("aria-selected", activo ? "true" : "false");
+    $("tab-" + t).tabIndex = activo ? 0 : -1;
+    $("sec-" + t).hidden = !activo;
+  });
+  $("titulo").textContent = TEXTOS[nombre][0];
+  const tactil = window.matchMedia("(pointer: coarse)").matches;
+  $("lema").textContent = nombre === "tarjetas" && tactil ? "Toca para voltear · desliza para cambiar" : TEXTOS[nombre][1];
+  if (enfocar) $("tab-" + nombre).focus();
+  if (cambia) window.scrollTo(0, 0);
+  moverIndicador();
+  try { localStorage.setItem("petcare-flutter-tab", nombre); } catch (e) { /* sin almacenamiento */ }
+}
+TABS.forEach((t, i) => {
+  $("tab-" + t).addEventListener("click", () => mostrarTab(t));
+  $("tab-" + t).addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      mostrarTab(TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length], true);
+      e.preventDefault();
+    }
+  });
+});
+function pintarChips(contenedor, lista, filtro, alElegir) {
+  contenedor.replaceChildren(el("button", { class: "chip", type: "button", "aria-pressed": filtro === "todas" ? "true" : "false", onclick: () => alElegir("todas") }, "Todas (" + lista.length + ")"));
+  BLOQUES.filter((b) => lista.some((x) => x.b === b.id)).forEach((b) => contenedor.append(
+    el("button", { class: "chip", type: "button", style: colores(bloques[b.id]), "aria-pressed": filtro === b.id ? "true" : "false", onclick: () => alElegir(b.id) },
+      b.nombre + " (" + lista.filter((x) => x.b === b.id).length + ")")));
+}
+
+/* ===================== Tarjetas ===================== */
+const ft = { bloque: "todas", idx: 0, volteada: false };
+const listaTarjetas = () => ft.bloque === "todas" ? TARJETAS : TARJETAS.filter((t) => t.b === ft.bloque);
+const iconoVoltear = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg>';
+function pintarTarjetas() {
+  const lista = listaTarjetas();
+  pintarChips($("chips-tarjetas"), TARJETAS, ft.bloque, (id) => { ft.bloque = id; ft.idx = 0; ft.volteada = false; pintarTarjetas(); });
+  const t = lista[ft.idx];
+  const c = bloques[t.b];
+  const tarjeta = $("tarjeta");
+  tarjeta.setAttribute("style", colores(c));
+  tarjeta.setAttribute("aria-label", ft.volteada ? "Respuesta de la pregunta " + t.n + ". Toca para volver a la pregunta." : "Pregunta " + t.n + ". Toca para ver la respuesta.");
+  const cabeza = el("span", { class: "fila-meta" }, el("span", { class: "etiqueta" }, c.nombre), el("span", {}, "Pregunta " + t.n + " de " + TARJETAS.length));
+  const pista = (txt) => el("span", { class: "pista" }, svg(iconoVoltear), txt);
+  const cuerpo = ft.volteada
+    ? [el("span", { class: "simple" }, el("span", { class: "rotulo" }, "En pocas palabras"), el("p", {}, t.s)),
+       el("span", { class: "lado flutter" }, el("span", { class: "rotulo" }, el("span", { class: "insignia flutter", "aria-hidden": "true" }, "F"), "En Flutter"), el("p", {}, t.a), el("span", { class: "archivo" }, "Dónde verlo: " + t.f)),
+       el("span", { class: "lado kotlin" }, el("span", { class: "rotulo" }, el("span", { class: "insignia kotlin", "aria-hidden": "true" }, "K"), "Comparado con Kotlin"), el("p", {}, t.k)),
+       pista("Toca para volver a la pregunta")]
+    : [el("span", { class: "pregunta" }, t.q), pista("Toca para ver la respuesta")];
+  tarjeta.replaceChildren(cabeza, ...cuerpo);
+  $("t-contador").textContent = (ft.idx + 1) + " / " + lista.length;
+  const boton = $("t-diagrama");
+  boton.hidden = !t.d;
+  boton.replaceChildren();
+  if (t.d) boton.append(svg('<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="5" rx="1"/><rect x="14" y="16" width="7" height="5" rx="1"/><path d="M6.5 8v5.5h11V16"/></svg>'), "Ver dibujo: " + NOMBRES_DIAGRAMAS[t.d]);
+  boton.onclick = () => irADiagrama(t.d);
+}
+// Las animaciones de la tarjeta se encadenan: si llega otra orden a mitad de una, espera su turno.
+let colaTarjeta = Promise.resolve();
+const enCola = (fn) => { colaTarjeta = colaTarjeta.then(fn); return colaTarjeta; };
+const moverTarjeta = (paso) => enCola(async () => {
+  const tarjeta = $("tarjeta");
+  const n = listaTarjetas().length;
+  await animar(tarjeta, [{ transform: "none", opacity: 1 }, { transform: "translateX(" + (-paso * 60) + "px) rotate(" + (-paso * 3) + "deg)", opacity: 0 }], { duration: 170, easing: "ease-in" });
+  ft.idx = (ft.idx + paso + n) % n; ft.volteada = false; pintarTarjetas();
+  await animar(tarjeta, [{ transform: "translateX(" + (paso * 60) + "px) rotate(" + (paso * 3) + "deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.34,1.56,.64,1)" });
+  animar($("t-contador"), [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+});
+// Volteo en 3D: gira hasta quedar de canto, cambia la cara y termina de girar.
+const voltearTarjeta = () => enCola(async () => {
+  const tarjeta = $("tarjeta");
+  tarjeta.style.transform = "";
+  await animar(tarjeta, [{ transform: "perspective(1400px) rotateY(0deg)" }, { transform: "perspective(1400px) rotateY(90deg) scale(.96)" }], { duration: 180, easing: "ease-in" });
+  ft.volteada = !ft.volteada;
+  pintarTarjetas();
+  await animar(tarjeta, [{ transform: "perspective(1400px) rotateY(-90deg) scale(.96)" }, { transform: "perspective(1400px) rotateY(0deg)" }], { duration: 420, easing: "cubic-bezier(.34,1.4,.64,1)" });
+});
+let tocadoInicio = null;
+let ignorarClic = false;
+$("tarjeta").addEventListener("click", () => {
+  if (ignorarClic) { ignorarClic = false; return; }
+  voltearTarjeta();
+});
+// Inclinación suave y brillo que sigue al puntero (solo con mouse).
+$("tarjeta").addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse" || quieto()) return;
+  const t = $("tarjeta");
+  const r = t.getBoundingClientRect();
+  const px = (e.clientX - r.left) / r.width;
+  const py = (e.clientY - r.top) / r.height;
+  t.style.setProperty("--mx", px * 100 + "%");
+  t.style.setProperty("--my", py * 100 + "%");
+  t.style.transform = "perspective(1400px) rotateX(" + ((.5 - py) * 4).toFixed(2) + "deg) rotateY(" + ((px - .5) * 5).toFixed(2) + "deg)";
+});
+$("tarjeta").addEventListener("pointerleave", () => { $("tarjeta").style.transform = ""; });
+$("tarjeta").addEventListener("touchstart", (e) => {
+  const t = e.changedTouches[0];
+  tocadoInicio = { x: t.clientX, y: t.clientY };
+}, { passive: true });
+$("tarjeta").addEventListener("touchend", (e) => {
+  if (!tocadoInicio) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - tocadoInicio.x;
+  const dy = t.clientY - tocadoInicio.y;
+  tocadoInicio = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+    ignorarClic = true;
+    setTimeout(() => { ignorarClic = false; }, 400);
+    moverTarjeta(dx < 0 ? 1 : -1);
+  }
+}, { passive: true });
+$("t-ant").addEventListener("click", () => moverTarjeta(-1));
+$("t-sig").addEventListener("click", () => moverTarjeta(1));
+document.addEventListener("keydown", (e) => {
+  if ($("sec-tarjetas").hidden || e.target.closest("input, textarea")) return;
+  if (e.key === "ArrowRight" && !e.target.matches('[role="tab"]')) moverTarjeta(1);
+  if (e.key === "ArrowLeft" && !e.target.matches('[role="tab"]')) moverTarjeta(-1);
+});
+
+/* ===================== Diagramas ===================== */
+function irADiagrama(id) {
+  mostrarTab("diagramas");
+  const destino = $("diag-" + id);
+  if (destino) { destino.scrollIntoView({ behavior: "smooth", block: "start" }); destino.focus({ preventScroll: true }); }
+}
+function irATarjeta(n) {
+  ft.bloque = "todas";
+  ft.idx = TARJETAS.findIndex((t) => t.n === n);
+  ft.volteada = false;
+  pintarTarjetas();
+  mostrarTab("tarjetas");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+const relacionadas = (ns) => el("div", { class: "relacionadas" }, "Tarjetas relacionadas:", ns.map((n) => el("button", { type: "button", onclick: () => irATarjeta(n) }, "Pregunta " + n)));
+const caja = (capa, ic, t, s) => el("div", { class: "caja", style: colores(CAPAS[capa]) }, svg(icono(ic, 56)), el("span", {}, el("b", {}, t), s));
+const flecha = () => el("div", { class: "flecha", "aria-hidden": "true", html: flechaAbajo });
+
+function quienGuarda() {
+  const capa = (c, ic, t, s) => el("div", { class: "capa", style: colores(CAPAS[c]) }, svg(icono(ic, 80)), el("b", {}, t), el("span", { class: "desc" }, s));
+  const entre = () => el("div", { class: "entre", "aria-hidden": "true", html: flechaDerecha });
+  const mini = (c, t, s) => el("div", { class: "mini", style: colores(CAPAS[c]) }, el("b", {}, t), s);
+  const flechaMini = () => el("span", { class: "entre", "aria-hidden": "true" }, "→");
+  return el("article", { class: "diagrama", id: "diag-QuienGuarda", tabindex: "-1", "aria-labelledby": "h-QuienGuarda", style: "gap:14px" },
+    el("div", { class: "banner" }, svg('<svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="42" rx="13" ry="11" fill="#7FB4EE"/><circle cx="16" cy="28" r="6" fill="#7FB4EE"/><circle cx="25" cy="16" r="6" fill="#7FB4EE"/><circle cx="39" cy="16" r="6" fill="#7FB4EE"/><circle cx="48" cy="28" r="6" fill="#7FB4EE"/></svg>'),
+      el("div", {}, el("strong", { id: "h-QuienGuarda" }, "¿Quién guarda los datos?"), el("span", {}, "Ejemplo en PetCare Flutter"))),
+    el("div", { class: "entity-fila" }, el("div", { class: "entity" },
+      el("div", { class: "caja", style: colores(CAPAS.tablas) }, svg(icono("tablas", 52)), el("span", {}, el("b", {}, "esquema.sql"), "Define las tablas y las reglas RLS")),
+      el("div", { style: "color:var(--flecha)", "aria-hidden": "true", html: flechaAbajo }),
+      el("small", {}, "Se ejecutó una vez en el panel de Supabase"))),
+    el("div", { class: "capas" },
+      capa("vm", "vm", "ViewModel", "Recibe la acción de la pantalla"), entre(),
+      capa("repo", "repo", "Repository", "Traduce modelos y errores"), entre(),
+      capa("servicio", "servicio", "Service", "Llama al SDK de Supabase"), entre(),
+      capa("supabase", "supabase", "Supabase", "Postgres (tablas) y Storage (fotos)")),
+    el("div", { class: "aviso-fila" }, el("div", { class: "aviso" }, el("span", { "aria-hidden": "true", html: flechaAbajo }), el("div", {}, "Aquí se guardan los datos para siempre"))),
+    el("p", { class: "solo-pasan" }, "ViewModel, Repository y Service ", el("b", {}, "solo pasan los datos"), " de mano en mano. Ninguno los guarda: eso lo hace Supabase, y RLS revisa que cada quien solo toque lo suyo."),
+    el("div", { class: "telefono" }, el("b", {}, "¿Y el teléfono? "), "Solo guarda la sesión (cifrada, con flutter_secure_storage) y los ajustes de tema y orden (shared_preferences). No hay base de datos local: sin internet, la app muestra «Sin conexión a internet» y «Reintentar»."),
+    el("div", { class: "rocky" }, svg(rocky(120)),
+      el("div", { style: "flex:1 1 280px;min-width:0" }, el("h3", {}, "Ejemplo: guardamos a Rocky"),
+        el("div", { class: "cadena" }, mini("vm", "ViewModel", "recibe «Guardar»"), flechaMini(), mini("repo", "Repository", "sube su foto"), flechaMini(), mini("servicio", "Service", "insert en mascotas"), flechaMini(), mini("supabase", "Supabase", "guarda a Rocky")))),
+    relacionadas([8, 9, 25, 27]));
+}
+
+const EQUIVALENCIAS = [["Interfaz", "Widget, build(context)", "@Composable, recomposición"], ["Estado local de la interfaz", "StatefulWidget + setState", "remember { mutableStateOf(…) }"], ["ViewModel", "class … extends ChangeNotifier", "class … : ViewModel()"], ["Avisar un cambio", "notifyListeners()", "_uiState.value = … (StateFlow)"], ["Escuchar desde la pantalla", "context.watch<T>()", "collectAsStateWithLifecycle()"], ["Estados de pantalla", "sealed class EstadoCarga + switch", "sealed interface UiState + when"], ["Trabajo asíncrono", "Future, async / await", "suspend fun, viewModelScope.launch"], ["Datos que cambian en el tiempo", "Stream + listen", "Flow + collect"], ["Inyección de dependencias", "MultiProvider + context.read", "Hilt: @Module, @Provides, @Singleton"], ["Crear el ViewModel", "ChangeNotifierProvider en la ruta", "hiltViewModel() en la Route"], ["Limpiar al salir", "dispose()", "onCleared(), DisposableEffect"], ["Navegación", "GoRouter, GoRoute, context.push / go", "NavHost, composable<Ruta>, navigate"], ["Parámetros de ruta", "/mascotas/:id + int.tryParse", "data class + toRoute<…>()"], ["Pestañas con estado", "StatefulShellRoute.indexedStack", "saveState / restoreState"], ["Datos", "Supabase (nube) + Service", "Room (teléfono) + DAO"], ["Ajustes", "shared_preferences", "DataStore Preferences"], ["Foto", "image_picker + Supabase Storage", "OpenDocument + fotoUri en Room"], ["Pantalla ancha", "MediaQuery.sizeOf(context).width >= 600", "WindowSizeClass != Compact"], ["Dependencias del proyecto", "pubspec.yaml + flutter pub get", "build.gradle.kts + Gradle Sync"], ["Pruebas", "flutter_test + mocktail", "JUnit (+ MockK)"]];
+function tablaEquivalencias() {
+  const insignia = (tipo) => el("span", { class: "insignia " + tipo + " mov", "aria-hidden": "true" }, tipo === "flutter" ? "F" : "K");
+  return el("article", { class: "diagrama", id: "diag-Equivalencias", tabindex: "-1", "aria-labelledby": "h-Equivalencias" },
+    el("h2", { id: "h-Equivalencias" }, "Flutter ↔ Kotlin"),
+    el("p", { class: "sub" }, "Lo que usamos en Flutter y su equivalente en la app Kotlin de la primera entrega"),
+    el("div", { class: "tabla-eq", role: "table", "aria-label": "Equivalencias entre Flutter y Kotlin" },
+      el("div", { class: "fila-eq cabeza", role: "row" }, el("span", { role: "columnheader" }, "Para qué"), el("span", { role: "columnheader" }, "Flutter (PetCare)"), el("span", { role: "columnheader" }, "Kotlin (PetCare nativa)")),
+      EQUIVALENCIAS.map(([tema, f, k]) => el("div", { class: "fila-eq", role: "row" },
+        el("span", { class: "tema-eq", role: "rowheader" }, tema),
+        el("span", { class: "f", role: "cell" }, insignia("flutter"), f),
+        el("span", { class: "k", role: "cell" }, insignia("kotlin"), k)))),
+    relacionadas([17, 22, 37, 40]));
+}
+function pintarDiagramas() {
+  const sec = $("sec-diagramas");
+  sec.replaceChildren(el("div", { class: "chips", role: "group", "aria-label": "Ir a un dibujo" },
+    Object.keys(NOMBRES_DIAGRAMAS).map((id) => el("button", { class: "chip", type: "button", onclick: () => irADiagrama(id) }, NOMBRES_DIAGRAMAS[id]))));
+  sec.append(tablaEquivalencias());
+  sec.append(quienGuarda());
+  DIAGRAMAS.forEach((d) => {
+    const art = el("article", { class: "diagrama", id: "diag-" + d.id, tabindex: "-1", "aria-labelledby": "h-" + d.id },
+      el("h2", { id: "h-" + d.id }, d.titulo), el("p", { class: "sub" }, d.sub));
+    const pasos = el("ol", { style: "list-style:none;margin:0;padding:0;display:flex;flex-direction:column" });
+    d.pasos.forEach((p, i) => {
+      if (i > 0) pasos.append(el("li", { "aria-hidden": "true" }, flecha()));
+      pasos.append(el("li", { class: "paso" }, caja(p.capa, p.ic, p.t, p.s), el("div", { class: "nota" }, p.nota, el("span", { class: "codigo" }, p.cod))));
+    });
+    if (d.decision) {
+      pasos.append(el("li", { "aria-hidden": "true" }, flecha()));
+      pasos.append(el("li", { class: "paso" }, el("div", { class: "decision" }, d.decision.t), el("div", { class: "nota" }, d.decision.nota, el("span", { class: "codigo" }, d.decision.cod))));
+    }
+    art.append(pasos);
+    if (d.ramas) {
+      art.append(el("div", { class: "ramas" }, d.ramas.map((r) => el("div", { class: "rama" },
+        el("span", { class: "sino" }, r.sino), el("span", { style: "color:var(--flecha)", "aria-hidden": "true", html: flechaAbajo }),
+        el("div", { class: "caja", style: colores(CAPAS[r.capa]) }, el("b", {}, r.t), r.s)))));
+    }
+    art.append(relacionadas(d.preguntas));
+    sec.append(art);
+  });
+  // Solo la primera vez: al cambiar de tema se repinta y no hace falta repetir la aparición.
+  if (!pintarDiagramas.hecho) { pintarDiagramas.hecho = true; prepararRevelado(sec); }
+}
+
+/* ===================== Cuestionario ===================== */
+const LETRAS = ["A", "B", "C", "D"];
+const fc = { bloque: "todas", idx: 0, respuestas: {} };
+const listaPreguntas = () => fc.bloque === "todas" ? PREGUNTAS : PREGUNTAS.filter((p) => p.b === fc.bloque);
+function pintarCuestionario(enfocar) {
+  pintarChips($("chips-cuestionario"), PREGUNTAS, fc.bloque, (id) => { fc.bloque = id; fc.idx = 0; pintarCuestionario(); });
+  const lista = listaPreguntas();
+  const aciertos = lista.filter((x) => fc.respuestas[x.n] === x.c).length;
+  const respondidas = lista.filter((x) => fc.respuestas[x.n] !== undefined).length;
+  const cont = $("cuestionario");
+
+  if (fc.idx >= lista.length) {
+    const pct = lista.length ? Math.round((aciertos * 100) / lista.length) : 0;
+    const mensaje = respondidas === 0 ? "Todavía no respondiste preguntas de este tema."
+      : pct >= 80 ? "¡Excelente! Rocky está orgulloso de ti."
+      : pct >= 50 ? "¡Vas bien! Repasa las tarjetas de los temas con menos aciertos."
+      : "Sigue practicando: las tarjetas te van a ayudar mucho.";
+    const titulo = el("h2", { tabindex: "-1" }, "Resultado · " + (fc.bloque === "todas" ? "Todas las preguntas" : bloques[fc.bloque].nombre));
+    cont.replaceChildren(el("section", { class: "panel", style: colores({ suave: "#2A2147", claro: "#ECE6FB", borde: "#7F68C4" }), "aria-label": "Resultados" },
+      el("div", { class: "resultado" }, svg(rocky(120)),
+        el("div", { style: "display:flex;flex-direction:column;gap:6px;flex:1 1 240px;min-width:0" }, titulo,
+          el("span", { class: "marcador" }, aciertos + " / " + lista.length),
+          el("span", { style: "font-size:18px;font-weight:700;color:var(--titulo)" }, mensaje))),
+      el("div", { class: "resumen" }, BLOQUES.filter((b) => PREGUNTAS.some((x) => x.b === b.id)).map((b) => {
+        const ps = PREGUNTAS.filter((x) => x.b === b.id);
+        const ok = ps.filter((x) => fc.respuestas[x.n] === x.c).length;
+        return el("div", { style: colores(bloques[b.id]) }, el("span", {}, b.nombre), el("span", {}, ok + " / " + ps.length));
+      })),
+      el("div", { style: "display:flex;flex-wrap:wrap;gap:12px" },
+        el("button", { class: "boton primario", type: "button", onclick: () => { lista.forEach((x) => { delete fc.respuestas[x.n]; }); fc.idx = 0; pintarCuestionario(true); } }, "Intentar de nuevo"),
+        el("button", { class: "boton", type: "button", onclick: () => { fc.idx = 0; pintarCuestionario(true); } }, "Revisar mis respuestas"),
+        el("button", { class: "boton azul", type: "button", onclick: () => mostrarTab("tarjetas") }, "Repasar con tarjetas"))));
+    if (enfocar) titulo.focus({ preventScroll: true });
+    fc.avancePrevio = undefined;
+    // El marcador cuenta hacia arriba y, si te fue muy bien, hay fiesta.
+    const marcador = cont.querySelector(".marcador");
+    if (!quieto() && aciertos > 0) {
+      const inicio = performance.now();
+      const paso = (ahora) => {
+        const t = Math.min(1, (ahora - inicio) / 900);
+        marcador.textContent = Math.round(aciertos * (1 - Math.pow(1 - t, 3))) + " / " + lista.length;
+        if (t < 1) requestAnimationFrame(paso);
+      };
+      requestAnimationFrame(paso);
+    }
+    if (pct >= 80 && respondidas > 0) setTimeout(() => { const [x, y] = centro(marcador); fiesta(x, y, 40); }, 350);
+    return;
+  }
+
+  const p = lista[fc.idx];
+  const c = bloques[p.b];
+  const elegida = fc.respuestas[p.n];
+  const respondida = elegida !== undefined;
+  const avance = Math.round(((fc.idx + (respondida ? 1 : 0)) * 100) / lista.length);
+  const opciones = el("div", { class: "opciones" }, p.o.map((texto, i) => {
+    let clase = "opcion";
+    let marca = "";
+    if (respondida) {
+      if (i === p.c) { clase += " correcta"; marca = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke:var(--marca-ok)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
+      else if (i === elegida) { clase += " incorrecta"; marca = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" style="stroke:var(--marca-mal)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; }
+      else clase += " atenuada";
+    }
+    const b = el("button", { class: clase, type: "button", onclick: () => { if (fc.respuestas[p.n] === undefined) { fc.respuestas[p.n] = i; pintarCuestionario(); $("retro").focus({ preventScroll: true }); celebrar(i === p.c); } } },
+      el("span", { class: "letra", "aria-hidden": "true" }, LETRAS[i]), el("span", { class: "texto" }, texto), marca ? svg(marca) : "");
+    const estado = respondida ? (i === p.c ? ". Respuesta correcta" : i === elegida ? ". Tu respuesta, incorrecta" : "") : "";
+    b.setAttribute("aria-label", "Opción " + LETRAS[i] + ": " + texto + estado);
+    if (respondida) b.disabled = true;
+    return b;
+  }));
+  const ok = elegida === p.c;
+  const retro = respondida
+    ? el("div", { class: "retro " + (ok ? "bien" : "mal"), id: "retro", tabindex: "-1", role: "status" },
+        el("strong", {}, ok ? "¡Muy bien!" : "Casi. La correcta es la " + LETRAS[p.c] + "."), el("p", {}, p.e))
+    : el("div", { id: "retro", hidden: "" });
+  const titulo = el("h2", { tabindex: "-1" }, p.q);
+  cont.replaceChildren(el("section", { class: "panel", style: colores(c), "aria-label": "Pregunta actual" },
+    el("div", { style: "display:flex;flex-direction:column;gap:10px" },
+      el("div", { class: "fila-meta" }, el("span", { class: "etiqueta" }, c.nombre), el("span", {}, (fc.idx + 1) + " de " + lista.length + " · " + aciertos + " aciertos")),
+      el("div", { class: "progreso", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(avance), "aria-label": "Avance" }, el("div", { style: "width:" + avance + "%" }))),
+    titulo, opciones, retro,
+    el("div", { class: "acciones" },
+      el("button", { class: "boton", type: "button", onclick: () => cambiarPregunta(-1) }, "Anterior"),
+      el("button", { class: "boton primario", type: "button", onclick: () => cambiarPregunta(1) }, fc.idx + 1 >= lista.length ? "Ver mi resultado" : "Siguiente"))));
+  // La barra crece desde donde estaba, no desde cero.
+  const barra = cont.querySelector(".progreso div");
+  if (fc.avancePrevio !== undefined && fc.avancePrevio !== avance) animar(barra, [{ width: fc.avancePrevio + "%" }, { width: avance + "%" }], { duration: 600, easing: "cubic-bezier(.22,1,.36,1)" });
+  fc.avancePrevio = avance;
+  if (enfocar) {
+    titulo.focus({ preventScroll: true });
+    if (window.matchMedia("(max-width: 640px)").matches) cont.scrollIntoView({ block: "start" });
+  }
+}
+
+function celebrar(acierto) {
+  const cont = $("cuestionario");
+  if (acierto) {
+    const buena = cont.querySelector(".opcion.correcta");
+    animar(buena, [{ transform: "scale(1)" }, { transform: "scale(1.035)" }, { transform: "scale(1)" }], { duration: 450, easing: "cubic-bezier(.34,1.56,.64,1)" });
+    const [x, y] = centro(buena.querySelector(".letra"));
+    fiesta(x, y, 22);
+  } else {
+    animar(cont.querySelector(".opcion.incorrecta"), [0, -10, 9, -7, 5, -2, 0].map((d) => ({ transform: "translateX(" + d + "px)" })), { duration: 480, easing: "ease-out" });
+  }
+}
+let cambiandoPregunta = false;
+async function cambiarPregunta(paso) {
+  if (cambiandoPregunta) return;
+  const nuevo = paso < 0 ? Math.max(0, fc.idx - 1) : fc.idx + 1;
+  if (nuevo === fc.idx) return;
+  cambiandoPregunta = true;
+  const panel = () => $("cuestionario").firstElementChild;
+  await animar(panel(), [{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(" + (-paso * 40) + "px)" }], { duration: 160, easing: "ease-in" });
+  fc.idx = nuevo;
+  pintarCuestionario(true);
+  cambiandoPregunta = false;
+  await animar(panel(), [{ opacity: 0, transform: "translateX(" + (paso * 40) + "px)" }, { opacity: 1, transform: "none" }], { duration: 360, easing: "cubic-bezier(.22,1,.36,1)" });
+}
+
+const SOL = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const LUNA = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
+function pintarTodo() {
+  pintarTarjetas();
+  pintarDiagramas();
+  pintarCuestionario();
+}
+function aplicarTema(oscuro, guardar) {
+  document.documentElement.setAttribute("data-theme", oscuro ? "dark" : "light");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", oscuro ? "#0E1520" : "#F4F7FB");
+  const boton = $("tema");
+  boton.innerHTML = oscuro ? SOL : LUNA;
+  boton.setAttribute("aria-label", oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+  boton.title = oscuro ? "Modo claro" : "Modo oscuro";
+  if (guardar) { try { localStorage.setItem("petcare-flutter-tema", oscuro ? "oscuro" : "claro"); } catch (e) { /* sin almacenamiento */ } }
+  pintarTodo();
+}
+// El tema nuevo se extiende como un círculo que nace en el botón (si el navegador lo permite).
+$("tema").addEventListener("click", () => {
+  const oscuro = !esOscuro();
+  if (!document.startViewTransition || quieto()) { aplicarTema(oscuro, true); return; }
+  const [x, y] = centro($("tema"));
+  const radio = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(() => aplicarTema(oscuro, true)).ready.then(() => {
+    document.documentElement.animate({ clipPath: ["circle(0px at " + x + "px " + y + "px)", "circle(" + radio + "px at " + x + "px " + y + "px)"] },
+      { duration: 650, easing: "cubic-bezier(.22,1,.36,1)", pseudoElement: "::view-transition-new(root)" });
+  }).catch(() => {});
+});
+// Si el usuario no eligió un tema, sigue al sistema cuando este cambia.
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+  let elegido = null;
+  try { elegido = localStorage.getItem("petcare-flutter-tema"); } catch (err) { /* sin almacenamiento */ }
+  if (!elegido) aplicarTema(e.matches, false);
+});
+aplicarTema(esOscuro(), false);
+let tabInicial = "tarjetas";
+try { const g = localStorage.getItem("petcare-flutter-tab"); if (TABS.includes(g)) tabInicial = g; } catch (e) { /* sin almacenamiento */ }
+mostrarTab(tabInicial);
+</script>
+</body>
+</html>
